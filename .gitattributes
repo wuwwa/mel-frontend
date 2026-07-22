@@ -1,0 +1,14 @@
+# Normalize text line endings on commit; leave binaries untouched.
+* text=auto
+# Shell scripts MUST stay LF even when checked out on Windows: public/get.sh is served
+# at /get.sh and piped straight to `sh`, and a stray CR breaks it. The Docker build copies
+# the working tree, so a CRLF checkout would ship a broken installer. (get.ps1 is fine
+# either way - PowerShell tolerates CRLF and LF.)
+*.sh text eol=lf
+*.wav binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.woff2 binary
+*.otf binary

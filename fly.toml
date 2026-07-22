@@ -1,0 +1,26 @@
+# fly.io app config for the Mel static showcase site.
+# Run `fly launch --no-deploy` once to create the app + pick a region, or set
+# `app` below to your chosen name. Then `fly deploy`.
+
+app = "mel-voice"
+primary_region = "iad"   # change to your nearest fly region (e.g. sjc, lhr, ord)
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8080         # must match EXPOSE/listen in Dockerfile + nginx.conf
+  force_https = true
+  auto_stop_machines = "stop"  # scale to zero when idle — it's a static ad, no warm cost
+  auto_start_machines = true
+  min_machines_running = 0     # bump to 1 if you want zero cold-start latency
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+# Tiny is plenty for serving static files.
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

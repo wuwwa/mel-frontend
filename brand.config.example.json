@@ -1,0 +1,34 @@
+{
+  "$comment": "Input for scripts/new-variant.mjs --config. Every key is optional — omitted values keep the current (Giga) value. See SKILL.md §11 for what each step means.",
+  "site": {
+    "name": "Acme",
+    "url": "https://acme.example",
+    "verification": {},
+    "description": "Enterprises choose Acme for AI agents that manage complex workflows at scale.",
+    "tagline": "Support that never sleeps.",
+    "copyright": "© 2026 Acme Corp.",
+    "builtIn": "Built in Springfield",
+    "trustUrl": "https://trust.acme.example/",
+    "signIn": { "label": "Sign in", "href": "https://app.acme.example/" },
+    "demoCta": { "label": "Book a demo", "href": "/contact" },
+    "cta": {
+      "eyebrow": "Get a personalized demo",
+      "title": "Ready to see the Acme agent in action?",
+      "copy": "Start scaling your customer support with powerful AI.",
+      "button": "Talk to us"
+    },
+    "social": { "x": "https://x.com/acme", "linkedin": "https://www.linkedin.com/company/acme" },
+    "blog": { "label": "Blog", "href": "/news", "category": "Product & Technology", "categoryHref": "/news" }
+  },
+  "colors": {
+    "night": "oklch(0.17 0.01 250)",
+    "night-2": "oklch(0.22 0.012 250)",
+    "ember": "#19c37d",
+    "sage": "#6cc04a",
+    "fog": "rgba(255, 255, 255, 0.64)",
+    "ash": "#6b7280",
+    "ring": "oklch(0.68 0.17 230)"
+  },
+  "fonts": "system",
+  "assetBase": "https://giga.ai"
+}

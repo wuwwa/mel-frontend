@@ -1,0 +1,256 @@
+{
+ "words": [
+  {
+   "word": "There's",
+   "start": 0.0,
+   "end": 0.16
+  },
+  {
+   "word": "a",
+   "start": 0.2,
+   "end": 0.22
+  },
+  {
+   "word": "letter",
+   "start": 0.3,
+   "end": 0.541
+  },
+  {
+   "word": "in",
+   "start": 0.601,
+   "end": 0.641
+  },
+  {
+   "word": "the",
+   "start": 0.661,
+   "end": 0.741
+  },
+  {
+   "word": "second",
+   "start": 0.821,
+   "end": 1.121
+  },
+  {
+   "word": "drawer",
+   "start": 1.161,
+   "end": 1.481
+  },
+  {
+   "word": "that",
+   "start": 1.862,
+   "end": 1.982
+  },
+  {
+   "word": "I",
+   "start": 2.062,
+   "end": 2.102
+  },
+  {
+   "word": "never",
+   "start": 2.142,
+   "end": 2.382
+  },
+  {
+   "word": "sent.",
+   "start": 2.482,
+   "end": 2.763
+  },
+  {
+   "word": "Every",
+   "start": 3.043,
+   "end": 3.183
+  },
+  {
+   "word": "spring",
+   "start": 3.303,
+   "end": 3.664
+  },
+  {
+   "word": "I",
+   "start": 3.824,
+   "end": 3.844
+  },
+  {
+   "word": "take",
+   "start": 3.904,
+   "end": 4.104
+  },
+  {
+   "word": "it",
+   "start": 4.124,
+   "end": 4.204
+  },
+  {
+   "word": "out,",
+   "start": 4.304,
+   "end": 4.525
+  },
+  {
+   "word": "read",
+   "start": 4.985,
+   "end": 5.125
+  },
+  {
+   "word": "it",
+   "start": 5.165,
+   "end": 5.225
+  },
+  {
+   "word": "twice,",
+   "start": 5.265,
+   "end": 5.706
+  },
+  {
+   "word": "and",
+   "start": 6.306,
+   "end": 6.386
+  },
+  {
+   "word": "put",
+   "start": 6.426,
+   "end": 6.547
+  },
+  {
+   "word": "it",
+   "start": 6.567,
+   "end": 6.627
+  },
+  {
+   "word": "back",
+   "start": 6.667,
+   "end": 6.907
+  },
+  {
+   "word": "under",
+   "start": 7.047,
+   "end": 7.227
+  },
+  {
+   "word": "the",
+   "start": 7.247,
+   "end": 7.327
+  },
+  {
+   "word": "good",
+   "start": 7.367,
+   "end": 7.508
+  },
+  {
+   "word": "scissors.",
+   "start": 7.568,
+   "end": 8.008
+  },
+  {
+   "word": "I",
+   "start": 8.388,
+   "end": 8.408
+  },
+  {
+   "word": "always",
+   "start": 8.549,
+   "end": 8.909
+  },
+  {
+   "word": "mean",
+   "start": 8.989,
+   "end": 9.169
+  },
+  {
+   "word": "to",
+   "start": 9.229,
+   "end": 9.289
+  },
+  {
+   "word": "burn",
+   "start": 9.389,
+   "end": 9.61
+  },
+  {
+   "word": "it.",
+   "start": 9.67,
+   "end": 9.79
+  },
+  {
+   "word": "I",
+   "start": 10.03,
+   "end": 10.05
+  },
+  {
+   "word": "never",
+   "start": 10.15,
+   "end": 10.41
+  },
+  {
+   "word": "do.",
+   "start": 10.511,
+   "end": 10.611
+  },
+  {
+   "word": "Some",
+   "start": 11.011,
+   "end": 11.191
+  },
+  {
+   "word": "things",
+   "start": 11.231,
+   "end": 11.431
+  },
+  {
+   "word": "you",
+   "start": 11.451,
+   "end": 11.552
+  },
+  {
+   "word": "keep",
+   "start": 11.592,
+   "end": 11.752
+  },
+  {
+   "word": "not",
+   "start": 11.832,
+   "end": 11.972
+  },
+  {
+   "word": "to",
+   "start": 12.032,
+   "end": 12.092
+  },
+  {
+   "word": "remember,",
+   "start": 12.152,
+   "end": 12.573
+  },
+  {
+   "word": "but",
+   "start": 12.673,
+   "end": 12.773
+  },
+  {
+   "word": "to",
+   "start": 12.813,
+   "end": 12.873
+  },
+  {
+   "word": "prove",
+   "start": 12.953,
+   "end": 13.233
+  },
+  {
+   "word": "you",
+   "start": 13.253,
+   "end": 13.333
+  },
+  {
+   "word": "were",
+   "start": 13.373,
+   "end": 13.494
+  },
+  {
+   "word": "there.",
+   "start": 13.514,
+   "end": 13.734
+  }
+ ],
+ "dur": 13.794,
+ "wordsDur": 13.794
+}

@@ -1,0 +1,411 @@
+@import "tailwindcss";
+
+/* ---- Fonts: hotlinked from giga.ai (the same files next/font emits) ----
+   emilioDisplay is THE Giga signature: a light, high-contrast display serif used
+   for every big headline at weight 300, tracking ~-0.03em. giga.ai rotated the
+   hashes (the old .otf URLs 404'd → we briefly fell back to Source Serif 4);
+   these are the CURRENT live woff2 URLs (verified 2026-06-19), so the authentic
+   Giga headline face is back. If headlines ever render in a plain book serif
+   again, re-grab these hashes from giga.ai's loaded @font-face rules. */
+@font-face { font-family: emilioDisplay; font-weight: 200; font-style: normal; font-display: swap; src: url("/fonts/02a339f9d58fc1ac-s.p.woff2") format("woff2"); }
+@font-face { font-family: emilioDisplay; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/156062260b8ead07-s.p.woff2") format("woff2"); }
+@font-face { font-family: emilioDisplay; font-weight: 300; font-style: italic; font-display: swap; src: url("/fonts/9424dc52e5239ffd-s.p.woff2") format("woff2"); }
+@font-face { font-family: emilioDisplay; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/e2b9cbdc8ac29494-s.p.woff2") format("woff2"); }
+@font-face { font-family: gigaSansText; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/850c89bbb67bd9d9-s.p.woff2") format("woff2"); }
+@font-face { font-family: gigaSansText; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/7fd69480b82f84c7-s.p.woff2") format("woff2"); }
+@font-face { font-family: gigaSansText; font-weight: 600; font-style: normal; font-display: swap; src: url("/fonts/6eee910a99ad2f1a-s.p.woff2") format("woff2"); }
+@font-face { font-family: gigaSansDisplay; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/49d2bf57e074bd26-s.p.woff2") format("woff2"); }
+@font-face { font-family: gigaSansDisplay; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/42cecd37c3b437ce-s.p.woff2") format("woff2"); }
+@font-face { font-family: geistMono; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/190ce5722df8cd22-s.p.woff2") format("woff2"); }
+@font-face { font-family: interText; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/cc1ecd69429e986f-s.p.woff2") format("woff2"); }
+@font-face { font-family: interText; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/21c4407a40071020-s.p.woff2") format("woff2"); }
+@font-face { font-family: interText; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/f88d8ae340a2d7dd-s.p.woff2") format("woff2"); }
+@font-face { font-family: sourceSerif4; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/83e7eea712366c5f-s.p.woff2") format("woff2"); }
+@font-face { font-family: sourceSerif4; font-weight: 400; font-style: italic; font-display: swap; src: url("/fonts/59e68e217e191110-s.p.woff2") format("woff2"); }
+@font-face { font-family: sourceSerif4; font-weight: 700; font-style: normal; font-display: swap; src: url("/fonts/7fb32f8592a9a0d9-s.p.woff2") format("woff2"); }
+
+@theme {
+  --font-sans: gigaSansText, interText, Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: gigaSansDisplay, interText, Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: emilioDisplay, sourceSerif4, "Source Serif 4", Georgia, serif;
+  --font-mono: geistMono, "Geist Mono", ui-monospace, monospace;
+  --font-article: sourceSerif4, Georgia, serif;
+  --font-grotesk: gigaSansDisplay, "Helvetica Neue", Helvetica, interText, Arial, sans-serif;
+  --color-night: oklch(0.163 0.003 30);      /* page dark bg  */
+  --color-night-2: oklch(0.21 0.004 30);     /* elevated dark */
+  --color-ember: #e8a23c;                    /* eyebrow dot   */
+  --color-sage: #6cc04a;                     /* compliant dot */
+  --color-fog: rgba(255, 255, 255, 0.64);    /* dark-bg muted */
+  --color-ash: #6f6b66;                      /* light-bg muted*/
+  --color-ring: oklch(0.68 0.17 230);        /* focus outline (live value) */
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #fff;
+  color: var(--color-night);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Never let the browser synthesize (smear) missing weights — clamp to the
+     nearest real font file instead. Faux-bold is the usual "jagged text" culprit. */
+  font-synthesis-weight: none;
+}
+
+/* live's global focus ring (measured 2026-06-11) */
+:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; border-radius: 4px; }
+
+/* ---- shared primitives ---- */
+/* Bare mono uppercase, NO mark before the label. Two glyphs died here: the plain
+   colored dot (banned 2026-07-02), then the 3-bar pulse mark that replaced it
+   (banned 2026-07-03: read as a tacky sound-bar icon). The label is the label.
+   The Eyebrow component's `dot` prop / --dot var are now inert, kept for compat. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Giga: section headings track -0.02em / lh ~1.3; the hero sets its own tighter
+   -0.03em / lh 1.2 inline. Match both. */
+.h-serif { font-family: var(--font-serif); font-weight: 300; letter-spacing: -0.02em; line-height: 1.3; text-rendering: optimizeLegibility; }
+.pill { border-radius: 9999px; font-size: 14px; font-weight: 500; padding: 9px 20px; display: inline-flex; align-items: center; gap: 8px; transition: opacity .2s, background .2s, transform .2s; cursor: pointer; }
+.pill-light { background: #fff; color: var(--color-night); }
+.pill-light:hover { background: #e8e4dc; }
+.pill-dark { background: #000; color: #fff; }
+.pill-dark:hover { background: #2b2723; }
+.pill-ghost { background: #171615; color: #fff; border: 1px solid rgba(255,255,255,.1); }
+.pill-ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.22); }
+
+/* ========================================================================
+   GRID SYSTEM  (Müller-Brockmann, applied 2026-07-04)
+   The site had a strong type/colour layer but no LAYOUT system: one
+   copy-pasted container string, per-section bespoke grid-cols, five near-
+   identical heading clamps, and ad-hoc px spacing with no baseline. This
+   block adds the missing structure:
+     · ONE reconciled serif display ladder (was five ad-hoc clamps)
+     · measure caps (45-75ch) so line length stays readable
+     · an 8px baseline - express vertical rhythm ONLY in even spacing steps
+       (gap-2/4/6/8, py-16/24/32 ...), never odd/arbitrary px
+   The 12-column field grid + container live in components/primitives/Grid.tsx
+   (<Container>/<Grid>), which replace the repeated string and bespoke tracks.
+   Placement is asymmetric BY COLUMN SPAN (Swiss "never equal margins"), not by
+   lopsided padding. Serif @300 + night/ember palette + mono eyebrows are kept
+   as brand DNA - the grid is what organises them.
+   ======================================================================== */
+
+/* Display ladder - serif @300, one scale. Line-height tightens and tracking
+   opens as size grows (optical). Self-contained: use INSTEAD of
+   ".h-serif text-[clamp(...)] leading-[...] tracking-[...]". Cap with max-w-[Nch]. */
+/* The register system, per the book ("Body and display faces" + the book's own
+   colophon: it is set in THREE sizes — 12pt semibold titles / 9pt text / 7pt captions).
+   Hierarchy = clear contrast used SPARINGLY: weight is medium everywhere, tracking is
+   near-normal, and there are only two registers:
+     POSTER    display-1 — the dark hero opener and the black-on-white closing statement.
+     BOOK PAGE display-2/3/4 — calm spread titles over structured, aligned matter.
+   Line-heights land on the 8px module at their caps (112 / 56 / 32 / 28); body 16/24,
+   lead 20/32, captions 14/20, mono labels 12/16. Serif remains ONLY in the reading
+   transcript — the voice's own register; the site speaks grotesk, the voice reads serif. */
+.display-1 { font-family: var(--font-grotesk); font-weight: 500; font-size: clamp(3.25rem, 8.2vw, 7rem);      line-height: 1;      letter-spacing: -0.025em; }
+.display-2 { font-family: var(--font-grotesk); font-weight: 500; font-size: clamp(1.875rem, 3.4vw, 3rem);     line-height: 1.1667; letter-spacing: -0.02em; }
+.display-3 { font-family: var(--font-grotesk); font-weight: 500; font-size: clamp(1.375rem, 1.9vw, 1.625rem); line-height: 1.2308; letter-spacing: -0.01em; }
+.display-4 { font-family: var(--font-grotesk); font-weight: 500; font-size: 1.25rem;                          line-height: 1.4;    letter-spacing: -0.01em; }
+
+/* Lead / standfirst - sans, one size, baseline leading (32px). */
+.lead { font-size: 1.25rem; line-height: 2rem; }
+
+/* Measure - cap line length for reading comfort. Body ~66ch; ~46ch tight for
+   headlines that want tension; ~75ch max before the eye tires. */
+.measure        { max-width: 66ch; }
+.measure-narrow { max-width: 46ch; }
+.measure-wide   { max-width: 75ch; }
+
+/* ---- marquee ---- */
+@keyframes marquee { to { transform: translateX(calc(-100% / 3)); } }
+.marquee-track { animation: marquee 40s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* ---- reveal (matches live page-reveal: .5s cubic-bezier(.16,1,.3,1), 12px rise) ---- */
+.reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1); }
+.reveal.visible { opacity: 1; transform: none; }
+/* hero variant (live hero-rise: .7s, 16px) */
+.reveal-lg { transform: translateY(16px); transition-duration: .7s; }
+
+/* ---- step accordion ---- */
+.step-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2,.7,.3,1); }
+.step.active .step-body { grid-template-rows: 1fr; }
+.step-body > * { overflow: hidden; display: block; }
+
+/* ---- panel media crossfade ---- */
+.media-item { opacity: 0; transform: translateY(12px) scale(.985); transition: opacity .55s, transform .55s; pointer-events: none; }
+.media-item.active { opacity: 1; transform: none; }
+
+/* matches live's rule exactly (measured 2026-06-11) */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  /* Exempt the hero mood-word marquee: its slow, continuous horizontal scroll is
+     ambient brand decoration — not flashing/parallax/vestibular motion — and
+     freezing it makes the hero look broken. Keep it gently scrolling. */
+  .marquee-track { animation-duration: 40s !important; animation-iteration-count: infinite !important; }
+}
+
+@keyframes panelbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---- "Read Along" longform: words illuminate as she speaks them ----
+   The words sit FLAT (no vertical motion) — the cadence lives in the light.
+   --lit (0..1) lifts the word from dim (legible) to solid white; --glow (0..1)
+   adds an accent bloom that peaks at the word being spoken and POOLS wider/brighter
+   where she lingers (driven per-word from her real timing in LongformPlayer.paint).
+   The accent only ever appears as an additive text-shadow behind already-white
+   glyphs (never the fill), so contrast can't fail. Dim floor /55 = ~4.6:1 AA on
+   night-2. text-shadow is intentionally un-transitioned so the pool can breathe
+   smoothly under rAF; only colour eases. */
+.read-along .word {
+  color: rgba(255, 255, 255, calc(0.55 + 0.45 * var(--lit, 0)));
+  text-shadow:
+    0 0 calc(20px * var(--glow, 0)) var(--accent),
+    0 0 calc(6px * var(--glow, 0)) var(--accent);
+  transition: color 0.18s linear;
+  will-change: color;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* drop the glow entirely; keep only the on-time warming. Words are already flat. */
+  .read-along .word { transition: none; text-shadow: none; }
+}/* ---- longform "She reads" — passage crossfade on a register switch ----
+   (the lantern sibling-orb and its .lf-spill accent wash were retired 2026-07-02;
+   the illuminated transcript above is the section's whole visual now) */
+@keyframes lffade { from { opacity: 0; } to { opacity: 1; } }
+.lf-fade { animation: lffade 0.45s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .lf-fade { animation: none; }
+}
+
+/* ---- mood player: speaking equalizer ticks ---- */
+@keyframes eq { 0%,100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+
+/* ---- mood player: soft fallback orb (GL lost / recovering) — breathe gently so it
+       never reads frozen while the watchdog brings the real paint back. The keyframes
+       re-state the centering translate because `transform` is overwritten wholesale. */
+@keyframes orb-rest {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+  50% { transform: translate(-50%, -50%) scale(1.015); filter: brightness(1.09); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orb-fallback { animation: orb-rest 4.5s ease-in-out infinite; }
+}
+
+/* ---- mood player: idle presence — "her held breath" ----
+   The on-load caption ("…"), her silent presence before you reach her. NOT a
+   sequential typing-dot loader: the three dots breathe as ONE living unit. Grouped
+   opacity + a scale swell make them brighten and fill together (never one-after-
+   another), going faintly candle-warm at the top of each breath; the whole ellipsis
+   drifts weightlessly like the orb at rest. Breath (5s) and drift (11s) run on
+   unequal clocks so the rhythm never reads mechanical. Register matches orb-rest. */
+.idle-whisper {
+  display: inline-block; color: #fffaf4;
+  will-change: transform;
+  animation: whisper-drift 11s ease-in-out infinite;
+}
+.idle-whisper__breath {
+  display: inline-flex; align-items: flex-end; gap: 0.12em;
+  will-change: transform, opacity;              /* grouped opacity: the three fade as one */
+  animation: whisper-breath 5s ease-in-out infinite;
+}
+.idle-whisper__dot { line-height: 1; }
+@keyframes whisper-breath {
+  0%, 100% { opacity: 0.42; transform: scale(0.985); text-shadow: 0 0 0 rgba(255, 140, 60, 0); }
+  50%      { opacity: 0.9;  transform: scale(1.03);  text-shadow: 0 0 13px rgba(255, 140, 60, 0.30); }
+}
+@keyframes whisper-drift {
+  0%   { transform: translate(0, 0); }
+  34%  { transform: translate(2.5px, -1.5px); }
+  67%  { transform: translate(-2px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+/* Reduced motion: keep her present but MOTIONLESS — a slow opacity breath only, no
+   scale/drift (vestibular-safe), matching the player's "living idle even under
+   reduced-motion" rule. */
+@media (prefers-reduced-motion: reduce) {
+  .idle-whisper { animation: none; }
+  .idle-whisper__breath { animation: whisper-glow 7s ease-in-out infinite; }
+}
+@keyframes whisper-glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.85; } }
+
+/* ===== Range demo (section 02): the quote's flowing gradient fill ===== */
+/* The Stripe gradient-text idiom: a purple gradient lives INSIDE the serif quote (clipped to
+   the glyphs), flowing very slowly across it. It RECOLOURS to the take that's playing —
+   RangeDemo sets --aurora-a/b/c from the take's accent; no selection = the purple defaults.
+   The stops are registered with @property as <color>, so a take switch TRANSITIONS the fill
+   (the gradient re-renders each frame as the vars tween) rather than snapping. */
+@property --aurora-a { syntax: "<color>"; inherits: true; initial-value: #8b5cf6; }
+@property --aurora-b { syntax: "<color>"; inherits: true; initial-value: #c86cf0; }
+@property --aurora-c { syntax: "<color>"; inherits: true; initial-value: #6d5cf0; }
+.range-quote {
+  --aurora-a: #8b5cf6;   /* violet */
+  --aurora-b: #c86cf0;   /* magenta-violet */
+  --aurora-c: #6d5cf0;   /* indigo-violet */
+  background-image: linear-gradient(105deg, var(--aurora-c), var(--aurora-a), var(--aurora-b), var(--aurora-a), var(--aurora-c));
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  transition: --aurora-a 1200ms ease, --aurora-b 1200ms ease, --aurora-c 1200ms ease;
+  animation: range-quote-flow 22s ease-in-out infinite;   /* slooooow */
+}
+@keyframes range-quote-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .range-quote { animation: none; background-position: 50% 50%; }
+}
+/* Range chips — the four takes, one colour system with the quote. Neutral at rest; on hover
+   they PREVIEW their mood's colour; the one that's playing WEARS it (accent text + a faint
+   accent fill) so the pressed chip and the recoloured quote visibly match. --chip is each
+   take's accent, set inline by RangeDemo. */
+.range-chip {
+  color: rgba(255, 255, 255, 0.5);
+  transition: color 220ms ease, background-color 220ms ease;
+}
+.range-chip:hover { color: color-mix(in oklab, var(--chip), white 22%); }
+.range-chip[aria-pressed="true"] {
+  color: var(--chip);
+  background-color: color-mix(in oklab, var(--chip), transparent 88%);
+}
+/* Progressive-enhancement floor: if the browser can't clip a gradient to the glyphs, the
+   transparent fill would render the quote invisible — fall back to a solid, legible violet. */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .range-quote { background: none; color: #b7a4f2; -webkit-text-fill-color: currentColor; }
+}
+
+/* ===== /request: the install line types itself =============================================
+   The command is the page's one action — it stands where the request form used to — so it
+   ARRIVES the way it is used. Two movements, in order: the two hairlines DRAW left to right,
+   then the command types out a glyph at a time between them and rests under a blinking caret.
+   No animation library for this: every trigger below hangs off `.reveal.visible`, the class
+   the site's own Reveal primitive already sets on scroll-in, so this inherits its
+   IntersectionObserver, its stuck-invisible safety nets, and its reduced-motion path for free.
+
+   `ch` is exact here because the face is monospace: 1ch IS one advance, so the keyframe's end
+   width is literally the character count and steps() lands one glyph per step with no
+   rounding drift. --cmd-ch is set inline by CommandLine from command.length.
+
+   (A full-bleed variant lived here for part of 2026-07-19 — a black band clip-path-wiping
+   across a white half — and went when the command moved back into beat 01's six-column slot
+   beside the reel. On flat night a filled plate does not read; rules do.)
+
+   Every base state is the FINISHED state and the animations supply their own `from`. If JS
+   never runs, if the observer never fires, if the class is never added — the rules are drawn
+   and the command is simply there. Motion is the enhancement, never the thing itself. */
+.cmd-line {
+  display: inline-block;
+  overflow: hidden;           /* the clip that reveals the glyphs as width grows */
+  white-space: nowrap;
+  vertical-align: bottom;
+  border-right: 0.075em solid rgba(255, 255, 255, 0.55);   /* the caret */
+  padding-right: 0.05em;
+}
+/* Caret stays WHITE, never ember: the fine print's localhost address is the beat's one
+   accent, and a blinking caret would outshout the payoff. */
+.reveal.visible .cmd-line {
+  animation:
+    cmd-type calc(var(--cmd-ch) * 27ms) steps(var(--cmd-ch), end) 340ms both,
+    cmd-caret 1.05s step-end calc(var(--cmd-ch) * 27ms + 340ms) infinite;
+}
+@keyframes cmd-type {
+  from { width: 0; }
+  to   { width: calc(var(--cmd-ch) * 1ch); }
+}
+@keyframes cmd-caret {
+  0%, 100% { border-right-color: rgba(255, 255, 255, 0.55); }
+  50%      { border-right-color: transparent; }
+}
+/* The frame arrives first — left to right, the way a rule is ruled. The 340ms type delay
+   above is timed to start as the top rule lands. */
+.cmd-rule { transform-origin: left; }
+.reveal.visible .cmd-rule { animation: cmd-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.reveal.visible .cmd-rule--b { animation-delay: 90ms; }
+@keyframes cmd-draw { from { transform: scaleX(0); } }
+/* Reduced motion: no drawing, no typing, no blink — the rules are simply there and the caret
+   rests solid. Reveal adds .visible immediately on that path, so these overrides are what
+   actually hold it still. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal.visible .cmd-line,
+  .reveal.visible .cmd-rule { animation: none; }
+}
+
+/* ===== /how-it-works 02: the phase timeline =================================================
+   The roadmap's progress line (components/subpage/Roadmap.tsx). Segments draw in sequence on
+   scroll-in — each span carries an inline animation-delay so the line travels phase to phase —
+   hanging off `.reveal.visible` like every drawn rule on the site. Base state is the FINISHED
+   line (no-JS / reduced motion just see it drawn). The current phase's node breathes with the
+   same expanding-ring language as the eyebrow dots; --phase-accent is set inline from page
+   data (the hex lives in lib/content.ts, never in a component). */
+.phase-seg-x { transform-origin: left; }
+.phase-seg-y { transform-origin: top; }
+.reveal.visible .phase-seg-x { animation: phase-draw-x .5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.reveal.visible .phase-seg-y { animation: phase-draw-y .5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes phase-draw-x { from { transform: scaleX(0); } }
+@keyframes phase-draw-y { from { transform: scaleY(0); } }
+.phase-pulse { animation: phase-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes phase-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--phase-accent, var(--color-ember)) 40%, transparent); }
+  to   { box-shadow: 0 0 0 10px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal.visible .phase-seg-x,
+  .reveal.visible .phase-seg-y,
+  .phase-pulse { animation: none; }
+}
+
+/* ---- mobile menu fade (live: black panel fading in below 810px) ---- */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in .3s cubic-bezier(0,0,.2,1); }
+
+/* ---- nav dropdown enter (live: .2s ease-out scale .95 + fade, origin-top) ---- */
+@keyframes menu-enter { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
+.menu-enter { transform-origin: top; animation: menu-enter .2s cubic-bezier(0,0,.2,1); }
+
+/* Stat figures match live: Inter text face, normal weight, tight leading. */
+.num-display { font-family: interText, Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 400; line-height: 1; letter-spacing: -0.03em; }
+
+html { scroll-behavior: smooth; }
+
+/* ===== Homepage hero: procedural dusk ocean (HeroOcean.tsx) ===== */
+/* "The surface from below." The bed is a static painting of the same scene: the
+   SSR first paint, the whole design on phones / reduced-motion / save-data /
+   no-WebGL2, and the permanent fallback if the GL context dies. The canvas
+   fades in over it once the shader is producing frames. */
+.hero-ocean { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.hero-ocean__bed {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(110% 50% at 50% -6%, rgba(232,196,130,0.30), transparent 60%),
+    linear-gradient(172deg, rgba(214,178,112,0.10) 0%, transparent 30%),
+    linear-gradient(180deg, #16333c 0%, #0e2a33 24%, #092028 52%, #040b0e 82%, #010203 100%);
+}
+.hero-ocean__canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  filter: blur(0.4px);                 /* soften shader noise a touch */
+  opacity: 0; transition: opacity 1.8s ease;
+}
+.hero-ocean.is-ready .hero-ocean__canvas { opacity: 1; }
+/* One whale, always out there: a sensed mass slowly swaying in the lit mid-water,
+   heavily blurred so it reads as a body eclipsing the light, never a sticker.
+   Compositor-thread transform only. It renders only when the canvas does, so the
+   reduced-motion rule below is belt and braces. */
+.hero-ocean__whale {
+  position: absolute; top: 30%; left: 6%; width: min(30%, 420px);
+  opacity: 0.5; filter: blur(12px); will-change: transform;
+  animation: hero-whale-drift 120s ease-in-out infinite;
+}
+@keyframes hero-whale-drift {
+  0%   { transform: translate(0, 0)      scale(1); }
+  50%  { transform: translate(26%, -5%)  scale(1.06); }
+  100% { transform: translate(0, 0)      scale(1); }
+}
+@media (max-width: 809px) { .hero-ocean__whale { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-ocean__whale { animation: none; } }

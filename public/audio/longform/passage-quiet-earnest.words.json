@@ -1,0 +1,266 @@
+{
+ "words": [
+  {
+   "word": "The",
+   "start": 0.02,
+   "end": 0.1
+  },
+  {
+   "word": "house",
+   "start": 0.16,
+   "end": 0.38
+  },
+  {
+   "word": "gets",
+   "start": 0.42,
+   "end": 0.58
+  },
+  {
+   "word": "quiet",
+   "start": 0.64,
+   "end": 1.0
+  },
+  {
+   "word": "around",
+   "start": 1.041,
+   "end": 1.281
+  },
+  {
+   "word": "this",
+   "start": 1.281,
+   "end": 1.421
+  },
+  {
+   "word": "hour.",
+   "start": 1.481,
+   "end": 1.761
+  },
+  {
+   "word": "I",
+   "start": 2.061,
+   "end": 2.081
+  },
+  {
+   "word": "used",
+   "start": 2.141,
+   "end": 2.281
+  },
+  {
+   "word": "to",
+   "start": 2.301,
+   "end": 2.361
+  },
+  {
+   "word": "fill",
+   "start": 2.441,
+   "end": 2.601
+  },
+  {
+   "word": "it",
+   "start": 2.641,
+   "end": 2.721
+  },
+  {
+   "word": "with",
+   "start": 2.741,
+   "end": 2.881
+  },
+  {
+   "word": "noise",
+   "start": 2.961,
+   "end": 3.422
+  },
+  {
+   "word": "—",
+   "start": 3.602,
+   "end": 3.602
+  },
+  {
+   "word": "the",
+   "start": 3.782,
+   "end": 3.862
+  },
+  {
+   "word": "radio,",
+   "start": 3.922,
+   "end": 4.242
+  },
+  {
+   "word": "the",
+   "start": 4.382,
+   "end": 4.482
+  },
+  {
+   "word": "dishes,",
+   "start": 4.562,
+   "end": 5.002
+  },
+  {
+   "word": "anything.",
+   "start": 5.243,
+   "end": 5.723
+  },
+  {
+   "word": "Now",
+   "start": 6.083,
+   "end": 6.223
+  },
+  {
+   "word": "I",
+   "start": 6.323,
+   "end": 6.343
+  },
+  {
+   "word": "let",
+   "start": 6.423,
+   "end": 6.543
+  },
+  {
+   "word": "it",
+   "start": 6.583,
+   "end": 6.663
+  },
+  {
+   "word": "stay",
+   "start": 7.284,
+   "end": 7.504
+  },
+  {
+   "word": "quiet,",
+   "start": 7.564,
+   "end": 8.004
+  },
+  {
+   "word": "and",
+   "start": 8.564,
+   "end": 8.664
+  },
+  {
+   "word": "I",
+   "start": 8.784,
+   "end": 8.804
+  },
+  {
+   "word": "sit",
+   "start": 9.004,
+   "end": 9.205
+  },
+  {
+   "word": "with",
+   "start": 9.285,
+   "end": 9.465
+  },
+  {
+   "word": "whatever",
+   "start": 9.685,
+   "end": 10.025
+  },
+  {
+   "word": "the",
+   "start": 10.065,
+   "end": 10.145
+  },
+  {
+   "word": "day",
+   "start": 10.205,
+   "end": 10.365
+  },
+  {
+   "word": "left",
+   "start": 10.485,
+   "end": 10.705
+  },
+  {
+   "word": "behind.",
+   "start": 10.785,
+   "end": 11.226
+  },
+  {
+   "word": "Some",
+   "start": 11.506,
+   "end": 11.666
+  },
+  {
+   "word": "nights",
+   "start": 11.686,
+   "end": 11.946
+  },
+  {
+   "word": "that's",
+   "start": 11.986,
+   "end": 12.166
+  },
+  {
+   "word": "a",
+   "start": 12.226,
+   "end": 12.246
+  },
+  {
+   "word": "lot.",
+   "start": 12.306,
+   "end": 12.466
+  },
+  {
+   "word": "Some",
+   "start": 12.806,
+   "end": 12.986
+  },
+  {
+   "word": "nights",
+   "start": 13.026,
+   "end": 13.247
+  },
+  {
+   "word": "it's",
+   "start": 13.287,
+   "end": 13.387
+  },
+  {
+   "word": "almost",
+   "start": 13.427,
+   "end": 13.667
+  },
+  {
+   "word": "nothing.",
+   "start": 13.707,
+   "end": 14.067
+  },
+  {
+   "word": "Either",
+   "start": 14.167,
+   "end": 14.367
+  },
+  {
+   "word": "way,",
+   "start": 14.427,
+   "end": 14.627
+  },
+  {
+   "word": "I",
+   "start": 15.167,
+   "end": 15.187
+  },
+  {
+   "word": "stay",
+   "start": 15.268,
+   "end": 15.508
+  },
+  {
+   "word": "until",
+   "start": 15.608,
+   "end": 15.888
+  },
+  {
+   "word": "it",
+   "start": 15.948,
+   "end": 16.028
+  },
+  {
+   "word": "settles.",
+   "start": 16.128,
+   "end": 16.548
+  }
+ ],
+ "dur": 16.608,
+ "wordsDur": 16.608
+}

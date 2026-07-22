@@ -1,0 +1,30 @@
+# Keep the Docker build context lean + reproducible. The image runs `npm ci` +
+# `npm run build` itself, so ship only source + lockfile + public assets.
+
+node_modules
+.next
+.next-*
+out
+preview
+
+# git + bundle
+.git
+giga.bundle
+
+# dev/sandbox debris
+gittest*
+renametest*
+_archive
+_healing
+_backlog
+shots
+.playwright-mcp
+variants
+
+# docs + review artifacts not needed in the image
+*.md
+!README.md
+*.jpeg
+*.png
+!public/**
+tsconfig.tsbuildinfo
