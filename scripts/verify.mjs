@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 /**
- * Post-build verification for the Giga replica.
+ * Post-build verification for the Mel site.
  *
  *   node scripts/verify.mjs            — checks source health + the static export in ./out
  *   node scripts/verify.mjs --src-only — source checks only (no build required)
  *
  * Checks:
- *   1. Source files contain no NUL bytes (detects the Cowork sandbox sync
- *      corruption that truncates/pads size-changed files).
+ *   1. Source files contain no NUL bytes (a truncated/padded file from a bad
+ *      sync or copy).
  *   2. No hardcoded brand strings/colors have crept back into shared components
  *      (they belong in lib/content.ts `site` or globals.css tokens), and no
  *      literal hotlinked asset URLs outside lib/assets.ts + globals.css
  *      (asset plumbing must stay swappable — see lib/assets.ts header).
+ *   2c. Every quoted /audio/, /assets/ or top-level image path in lib/content.ts
+ *      exists under public/, and every .wav clip has its .opus and .m4a
+ *      siblings (the players request those first; see lib/voice-player.ts).
  *   3. Every expected route emitted an HTML file in out/, each file is
  *      complete (ends with </html>) and contains its expected marker text.
  *
@@ -22,19 +25,37 @@ import { join, extname } from "node:path";
 
 /* ---------------------------------------------------------------------------
  * BRAND-COUPLED EXPECTATIONS — everything below mirrors copy in lib/content.ts
- * and the page files. A rebrand (SKILL.md §11) or any copy change MUST update
+ * and the page files. A rebrand (SKILL.md §7) or any copy change MUST update
  * this block, or check 3 will fail with false positives. Nothing outside this
  * block references brand strings.
  * ------------------------------------------------------------------------- */
-const SITE_URL = "https://mel-voice.fly.dev"; // mirrors lib/content.ts site.url
+// READ FROM lib/content.ts, not restated here. This was a hardcoded copy of site.url, and
+// when the canonical moved to melspeech.com (2026-07-26) all three SEO checks failed against
+// a correct build — the checker asserting the OLD hostname. A mirror of a value that must
+// match that value is just a second place to forget. Parsed rather than imported because
+// content.ts is TypeScript and this script runs under bare node with no build step.
+// (defined here rather than further down because the BRAND block below consumes SITE_URL)
+const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const SITE_URL = (() => {
+  const src = readFileSync(join(root, "lib", "content.ts"), "utf8");
+  const m = src.match(/^\s*url:\s*"([^"]+)"/m);
+  if (!m) {
+    console.error("verify: could not read site.url out of lib/content.ts");
+    process.exit(1);
+  }
+  return m[1];
+})();
 
 const BRAND = {
   // route file → marker text that must appear in its HTML
   routeMarkers: {
-    "index.html": "A voice with a pulse",
+    "index.html": "A local voice model",
     "how-it-works.html": "The whole voice runs on one graphics card",
     "studio.html": "Reach in, and Mel answers.",
+    // the standalone console page (the one the Docker image ships) — its group aria-label
+    "studio/console.html": "Mel voice synthesis console",
     "request.html": "The engine ships as a container",
+    "contact.html": "Get in touch.",
     "404.html": "404",
   },
   // [needle, why] — invariants asserted against out/index.html
@@ -51,7 +72,7 @@ const BRAND = {
   // app/robots.ts + app/sitemap.ts
   seo: {
     headNeedles: ['rel="canonical"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"'],
-    homepageHead: ["mel-voice.fly.dev", "og-default"],
+    homepageHead: [new URL(SITE_URL).host, "og-default"],
     robotsNeedles: ["Allow: /", `Sitemap: ${SITE_URL}/sitemap.xml`],
     sitemapNeedles: [`<loc>${SITE_URL}/</loc>`, "<priority>1</priority>"],
   },
@@ -65,7 +86,6 @@ const BRAND = {
   ],
 };
 
-const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const srcOnly = process.argv.includes("--src-only");
 let failures = 0;
 const fail = (msg) => { failures++; console.error("  ✗ " + msg); };
@@ -83,7 +103,7 @@ const srcFiles = ["app", "components", "lib"].flatMap((d) => walk(join(root, d))
 let nulHits = 0;
 for (const p of srcFiles) {
   const buf = readFileSync(p);
-  if (buf.includes(0)) { fail(`NUL bytes in ${p} (sandbox sync corruption — rewrite via .new + mv)`); nulHits++; }
+  if (buf.includes(0)) { fail(`NUL bytes in ${p} (corrupted file — restore it from git)`); nulHits++; }
 }
 if (!nulHits) ok(`${srcFiles.length} source files free of NUL bytes`);
 
@@ -117,6 +137,25 @@ for (const p of appAndComponents) {
 }
 if (!assetHits) ok("no literal hotlink URLs outside lib/assets.ts + globals.css");
 
+// ---------- 2c. every media path in lib/content.ts exists under public/ ----------
+// A missing clip fails silently at runtime (the orb just stays quiet), so check the files
+// here. Only quoted string literals count; comments may mention retired paths.
+console.log("content media paths:");
+{
+  const src = readFileSync(join(root, "lib", "content.ts"), "utf8");
+  const pub = join(root, "public");
+  const paths = [...new Set([...src.matchAll(/["'`](\/(?:audio|assets)\/[^"'`\s]+|\/[\w.-]+\.(?:webp|png|jpe?g|svg|mp4))["'`]/g)].map((m) => m[1]))];
+  let missing = 0;
+  for (const p of paths) {
+    const want = [p];
+    if (p.startsWith("/audio/") && p.endsWith(".wav")) want.push(p.replace(/\.wav$/, ".opus"), p.replace(/\.wav$/, ".m4a"));
+    for (const w of want) {
+      if (!existsSync(join(pub, w))) { fail(`lib/content.ts references ${p}, but public${w} does not exist`); missing++; }
+    }
+  }
+  if (!missing) ok(`${paths.length} media paths in lib/content.ts exist (audio with .opus + .m4a siblings)`);
+}
+
 if (srcOnly) { summary(); }
 
 // ---------- 3. static export smoke check ----------
@@ -124,7 +163,7 @@ if (!srcOnly) {
   console.log("static export (out/):");
   const outDir = join(root, "out");
   if (!existsSync(outDir)) {
-    fail("out/ missing — run `npx next build` first (or use the /tmp recipe in SKILL.md §9)");
+    fail("out/ missing — run `npm run build` first");
   } else {
     let routeFails = 0;
     for (const [file, marker] of Object.entries(BRAND.routeMarkers)) {

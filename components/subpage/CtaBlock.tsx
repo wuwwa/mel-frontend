@@ -1,5 +1,5 @@
-import { asset, home, site } from "@/lib/content";
-import { AmbientVideo, Reveal, Container, Grid, SectionMarker, WordmarkSignoff } from "@/components/primitives";
+import { site } from "@/lib/content";
+import { AmbientFoil, Reveal, Container, Grid, SectionMarker, WordmarkSignoff } from "@/components/primitives";
 
 export type CtaBlockProps = {
   title?: string;
@@ -61,7 +61,10 @@ export function CtaBlock({
         </Grid>
       </Container>
       <div className="pointer-events-none relative mt-20 h-[320px] w-full">
-        <AmbientVideo className="absolute inset-0 size-full object-cover" src={asset(home.cta.video)} />
+        {/* PROCEDURAL since 2026-07-25, matching the homepage close: same 320px strip,
+            same veil, drawn on the GPU instead of streamed from the 9 MB giga.ai clip.
+            Both closes must use the same band - that is the whole point of the swap. */}
+        <AmbientFoil className="absolute inset-0 size-full" />
         <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(to bottom, #fff 0%, rgba(255,255,255,0.72) 45%, #fff 100%)" }} />
       </div>
     </section>

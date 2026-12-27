@@ -1,87 +1,91 @@
-# Deploying Mel (fly.io)
+# Deploy Mel to fly.io
 
-Mel is a Next.js 15 **static-export** site (`output: "export"` → `./out`). It plays
-pre-recorded clips — no live inference, no runtime server logic. It deploys to **fly.io**
-as a container that builds the export and serves it with nginx.
+Mel is a Next.js 15 **static export** (`output: "export"` writes `./out`). fly.io runs it as a
+container. nginx serves the export. A small Node service in `server/` takes the contact
+form's `POST /api/contact`.
 
-The site is a public ad and serves a third party's media unless assets are self-hosted.
-**Always self-host before a public deploy** (step 2). The audio clips are the product and are
-already local.
+The site also serves the installers at `/get` and `/get.sh`. Those two URLs are the product
+entry point, so a deploy that breaks them breaks the install for everybody.
+
+## Facts this file depends on
+
+Check these against the repo before you trust a step.
+
+| | | Where |
+|---|---|---|
+| App name | `mel-voice` | `fly.toml` |
+| Live host | `https://melspeech.com` (also `https://mel-voice.fly.dev`) | `lib/content.ts` `site.url` |
+| Port | 8080 | `fly.toml`, `Dockerfile`, `nginx.conf` |
+| Form secret | `MONGODB_URI`, a fly secret read only by `server/` | `fly secrets list` |
+
+Every asset is in the repo: fonts come through `next/font` at build time, and images, video
+and audio are under `public/`. The image needs no other host at run time.
 
 ## One-time setup
 
-1. Install + log in: `fly auth login` (https://fly.io/docs/flyctl/install/).
-2. Create the app (matches `app = "mel"` in `fly.toml`; pick your region):
+1. Install flyctl and log in with `fly auth login`. See https://fly.io/docs/flyctl/install/.
+2. Create the app. The name must match `app` in `fly.toml`:
    ```
-   fly launch --no-deploy --copy-config --name mel
+   fly launch --no-deploy --copy-config --name mel-voice
    ```
-   (or edit `fly.toml` `app`/`primary_region` to taste.)
-3. Register the domain **mel.audio** (it is NOT yet registered — until it is, the canonical /
-   OG / sitemap URLs in `lib/content.ts` `site.url` point at a dead host). See step 5.
 
 ## Each deploy
 
-### 1. Build clean (locally, for verification)
-A `next build` and a live `next dev` corrupt each other's caches, so **stop any `next dev`
-server first** (`npm run build` refuses to run while one is up — that guard is intentional).
+### 1. Build clean, and check it
+
+Stop every dev server first. `npm run build` refuses to run while one is up.
+
 ```
-npm run build            # → ./out (also strips any NON_PUBLIC_ROUTES; none right now)
-node scripts/verify.mjs  # NUL corruption / asset hygiene / route + SEO completeness
+npm ci
+npx tsc --noEmit
+npm run build
+node scripts/verify.mjs  # source hygiene, media paths, routes, SEO heads
 ```
 
-### 2. Self-host assets (drop the giga.ai dependency)
-The site hotlinks fonts + the hero image + the footer-ambient video from giga.ai by default.
-Mirror them into `public/` and flip the switch. Run on a machine with open network access.
-```
-node scripts/download-assets.mjs --fonts   # mirrors fonts→public/fonts, images/video→public/, rewrites globals.css font URLs
-# set SELF_HOST = true in lib/assets.ts
-npm run build                              # rebuild against the local assets
-grep -rl "giga.ai" out/ && echo "STILL HOTLINKING — investigate" || echo "no giga.ai hotlinks"
-```
-Then click through `npx serve out` in a **real browser**: Emilio serif headlines render, the
-hero + footer video load locally, every mood/greeting/longform/memory clip plays (no 404s in
-the network tab — audio autoplay needs a real browser, headless blocks it).
+Serve `out/` (`npx serve out`) and click through it in a real browser. Every clip must play
+with no 404 in the network tab. A headless browser blocks audio autoplay.
 
-> `.gitignore` ignores `public/*` then re-includes the originals (`public/audio`, `public/og`,
-> `public/fonts`, `public/assets`). After mirroring, `git status` should show the new
-> `public/fonts/` + `public/assets/` files as additions — commit them, or the deploy ships
-> without them.
+### 2. Deploy
 
-### 3. Deploy
 ```
-fly deploy
-```
-The Dockerfile runs `npm ci && FORCE_BUILD=1 npm run build` inside the image and serves `out/`
-with nginx on port 8080 (matches `fly.toml internal_port`). First, smoke-test the fly URL:
-```
-fly open                 # opens https://<app>.fly.dev
-```
-Click through on a real browser. If you launch on the `*.fly.dev` URL before mel.audio is live,
-temporarily set `site.url` to that URL so the SEO heads aren't lying, then flip back at cutover.
-
-### 4. Verify live
-```
-curl -I https://<app>.fly.dev            # 200, HTTPS
-curl -s https://<app>.fly.dev/robots.txt
-curl -s https://<app>.fly.dev/sitemap.xml
-curl -sI https://<app>.fly.dev/voices | head -1       # expect 404 (route retired 2026-07-03)
+fly deploy --ha=false
 ```
 
-### 5. Custom domain (mel.audio)
+`--ha=false` keeps it to one machine. The Dockerfile runs `npm ci` and `npm run build` inside
+the image (the build needs network access for the fonts), then serves `out/` with nginx on
+port 8080. A machine that reads `stopped` at rest is normal: `fly.toml` scales to zero.
+
+### 3. Check it live
+
 ```
-fly certs add mel.audio
-fly certs add www.mel.audio
-fly ips list                 # the A (v4) / AAAA (v6) to point DNS at
+curl -I  https://melspeech.com              # 200, over HTTPS
+curl -s  https://melspeech.com/robots.txt
+curl -s  https://melspeech.com/sitemap.xml
+curl -s  https://melspeech.com/get    | head -3   # get.ps1, as text/plain
+curl -s  https://melspeech.com/get.sh | head -3   # get.sh
 ```
-At your registrar, add the A + AAAA records fly prints (or a CNAME to `<app>.fly.dev` for
-`www`), then:
-```
-fly certs check mel.audio    # wait for the cert to go green
-```
-Confirm `site.url = "https://mel.audio"` in `lib/content.ts` (it already is), rebuild + redeploy
-so canonical/OG/sitemap match the live host.
+
+The two installer URLs must return the script itself. If either returns HTML, nginx serves
+the 404 page and every new install fails at the first command.
+
+Last, click through the live site in a real browser.
+
+## Change the domain
+
+1. Add a certificate for each name: `fly certs add <domain>`.
+2. Read the addresses with `fly ips list`. Add an A record (v4) and an AAAA record (v6) at
+   the registrar, and a CNAME from `www` to `mel-voice.fly.dev`.
+3. Wait for `fly certs check <domain>` to pass, then open the site and both installer URLs.
+4. **Only after the domain serves the site**, change `site.url` in `lib/content.ts`, the
+   install command in `lib/content.ts` and `README.md`, and the install lines in
+   `public/get.sh` and `public/get.ps1`. Then `git grep -n "<old domain>"` for the rest.
+   The canonical URL, the OG tags and the sitemap all come from `site.url`.
 
 ## Gotchas
-- **Never `next build` while `next dev` is live** — corrupts the dev server (`Cannot find module './NNN.js'` 500). Recover with `npm run dev:fresh`.
-- **The image carries only what's in the repo** — it cannot reach giga.ai at runtime. Skipping the self-host step ships broken fonts/images.
-- RESOLVED 2026-07-03: the YouTube-backdrop question is gone. `/voices` and `/voices-lab` were retired and the ocean is generated in-house on the homepage hero (`HeroOcean.tsx`); no third-party embeds remain.
+
+- **Never run `next build` while `next dev` is live.** It corrupts the dev server, which
+  then throws `Cannot find module './NNN.js'` with a 500. Recover with `npm run dev:fresh`.
+- **The image carries only what the repo carries.** If a file is in `public/` on your disk
+  but not in git, production does not have it.
+- **`NEXT_PUBLIC_*` values are public.** The build puts them into the JS bundle. The
+  database credential stays in the `MONGODB_URI` fly secret.

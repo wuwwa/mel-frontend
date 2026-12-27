@@ -5,6 +5,7 @@ export { Icon, type IconProps } from "./Icon";
 export { PlayGlyph } from "./PlayGlyph";
 export { SectionFade, type SectionFadeProps } from "./SectionFade";
 export { AmbientVideo } from "./AmbientVideo";
+export { AmbientFoil } from "./AmbientFoil";
 export { Container, Grid } from "./Grid";
 export { SectionMarker } from "./SectionMarker";
 export { WordmarkSignoff, type WordmarkSignoffProps } from "./WordmarkSignoff";

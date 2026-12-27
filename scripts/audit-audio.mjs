@@ -13,7 +13,11 @@ import { join } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const AUDIO = join(ROOT, "public", "audio");
-const FAMILIES = ["personas", "range", "longform", "room"];
+// "room" retired with its folder; business/ shipped 2026-07-31 without joining this
+// list (silent gap), caught in the chel pass — subfolder families are listed as paths
+// because the walk is deliberately non-recursive (one readdir per family).
+const FAMILIES = ["personas", "greeting", "range", "longform", "business", "business/range",
+  "chel", "chel/range", "chel/everyday", "chel/everyday/range", "chel/everyday/longform"];
 const ONLY = process.argv.slice(2).find((a) => FAMILIES.includes(a));
 
 function parseWav(buf) {

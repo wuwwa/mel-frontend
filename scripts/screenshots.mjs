@@ -9,7 +9,7 @@
  *   node scripts/screenshots.mjs --routes /,/careers --widths 375,1440
  *   node scripts/screenshots.mjs --exe "C:\Program Files\Google\Chrome\Application\chrome.exe"
  *   node scripts/screenshots.mjs --tile 1600              # viewport-stepped tiles instead of one tall PNG
- *   node scripts/screenshots.mjs --stub-remote            # offline (sandbox): grey-stub giga.ai images, drop fonts/media
+ *   node scripts/screenshots.mjs --stub-remote            # offline: grey-stub remote images, drop remote fonts/media
  *
  * Options:
  *   --routes a,b,c   routes to capture           (default: representative set below)
@@ -18,16 +18,19 @@
  *   --exe path       chrome/chromium binary      (default: $SHOTS_BROWSER, then common locations)
  *   --tile px        emit viewport tiles of this height instead of one full-page PNG
  *   --settle ms      extra wait after load       (default: 900; raise if media looks unloaded)
- *   --stub-remote    intercept requests to the asset CDN: images → grey placeholder,
- *                    fonts/media → aborted. Use where giga.ai is unreachable (the
- *                    Cowork sandbox); keeps layout testable without the network.
+ *   --stub-remote    intercept requests to other hosts: images → grey placeholder,
+ *                    fonts/media → aborted. Keeps layout testable without the network.
+ *
+ * The browser profile goes in a temp folder that is deleted on exit. It must never
+ * land in the output folder: a profile holds cookies and login data.
  *
  * The static server maps clean URLs the same way most hosts serve `next export`
  * output: /x → out/x.html (or x/index.html), unknown → 404.html.
  */
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve, extname } from "node:path";
 
 const ARGS = process.argv.slice(2);
@@ -120,8 +123,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // 1×1 dark-grey PNG (stub for hotlinked images when offline)
 const GREY_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkOHfmPwAFJgJueSUNaAAAAABJRU5ErkJggg==";
 
+const PROFILE_DIR = mkdtempSync(join(tmpdir(), "mel-shots-"));
 async function launch(exe) {
-  const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--disable-extensions", "--mute-audio", "--remote-debugging-port=0", "--user-data-dir=" + join(OUT_DIR, ".chrome-profile")];
+  const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--disable-extensions", "--mute-audio", "--remote-debugging-port=0", "--user-data-dir=" + PROFILE_DIR];
   const proc = spawn(exe, args, { stdio: ["ignore", "pipe", "pipe"] });
   const wsUrl = await new Promise((ok, err) => {
     let buf = "";
@@ -190,6 +194,9 @@ async function main() {
   } finally {
     proc.kill();
     srv.close();
+    // the browser holds the profile open for a moment after kill
+    await sleep(500);
+    try { rmSync(PROFILE_DIR, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* temp dir; the OS cleans it */ }
   }
   console.log(`\ndone → ${OUT_DIR}`);
 }

@@ -31,20 +31,14 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
-    ".next-dev4500/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts"
   ],
   "exclude": [
     "node_modules",
-    "_archive",
-    "_backlog",
-    "_healing",
-    "preview",
     "out",
-    "gittest",
-    "gittest2",
-    "gittest3",
-    "gittest4"
+    "preview",
+    "_archive",
+    "_backlog"
   ]
 }

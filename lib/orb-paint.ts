@@ -20,6 +20,8 @@
  *      silhouette, and surface while staying the same material.
  */
 
+import type { Attention } from "./orb-attention";
+
 export type Triple = [number, number, number];
 
 // ── Per-orb "paint DNA" — additive over the base shader; defaults == today's orb ──
@@ -41,6 +43,8 @@ export const DEFAULT_DESIGN: OrbDesign = {
   seed: 0, flowScale: 1, warpAmp: 1, swirl: 0, anchorSpread: 1,
   orbitSpeed: 1, sheen: 1, petals: 0, lobe: 0, grain: 0, dim: 0,
 };
+
+const UNMOVED: Attention = { x: 0, y: 0, wakeX: 0, wakeY: 0, pull: 0 };
 
 // ── WebGL context options ───────────────────────────────────────────────────
 // powerPreference high-performance: pick the discrete GPU on hybrid laptops. The disc
@@ -67,7 +71,6 @@ export type GLState = {
     res: WebGLUniformLocation | null;
     origin: WebGLUniformLocation | null;
     time: WebGLUniformLocation | null;
-    level: WebGLUniformLocation | null;
     glow: WebGLUniformLocation | null;
     energy: WebGLUniformLocation | null;
     playing: WebGLUniformLocation | null;
@@ -81,13 +84,16 @@ export type GLState = {
     warpAmp: WebGLUniformLocation | null;
     swirl: WebGLUniformLocation | null;
     anchorSpread: WebGLUniformLocation | null;
-    orbitSpeed: WebGLUniformLocation | null;
+    orbit: WebGLUniformLocation | null;
     sheen: WebGLUniformLocation | null;
     petals: WebGLUniformLocation | null;
     lobe: WebGLUniformLocation | null;
     grain: WebGLUniformLocation | null;
     dim: WebGLUniformLocation | null;
     bloom: WebGLUniformLocation | null;
+    gaze: WebGLUniformLocation | null;
+    wake: WebGLUniformLocation | null;
+    pull: WebGLUniformLocation | null;
   };
 };
 
@@ -107,7 +113,6 @@ out vec4 outColor;
 uniform vec2  u_res;
 uniform vec2  u_origin;  // box lower-left in window/framebuffer px (rebases gl_FragCoord per viewport)
 uniform float u_time;    // speed-integrated flow clock (folds in arousal + voice)
-uniform float u_level;   // 0..1 live voice loudness (only a faint warp-whisper now)
 uniform float u_glow;    // 0..1 SMOOTHED voice envelope — drives the inner lantern
 uniform float u_energy;  // 0..1 mood arousal (calm..lit-up)
 uniform float u_playing; // eased talking-onset 0..1
@@ -123,13 +128,16 @@ uniform float u_flowScale;
 uniform float u_warpAmp;
 uniform float u_swirl;
 uniform float u_anchorSpread;
-uniform float u_orbitSpeed;
+uniform float u_orbit;
 uniform float u_sheen;
 uniform float u_petals;
 uniform float u_lobe;
 uniform float u_grain;
 uniform float u_dim;
 uniform float u_bloom;   // 0 = resting (muted, eyeless, recedes) … 1 = fully alive (identity)
+uniform vec2  u_gaze;
+uniform vec2  u_wake;
+uniform float u_pull;
 
 #define DISC_R 0.97
 
@@ -213,19 +221,22 @@ void main(){
   if (disc <= 0.0) { outColor = vec4(0.0); return; }
 
   float t = u_time;
-  float sp = 0.7 + 0.8 * u_energy + 0.08 * u_playing;  // flow rate = arousal + a tiny onset lift
+  float o = u_orbit;
 
   // ---- FLOWING domain warp: two low-freq noise layers advect the lookup so smooth
   //      colour zones stream + swirl like stirred paint. flowScale tightens/loosens the
   //      sample frequency; warpAmp scales the amplitude; seed decorrelates orbs. ----
-  float wAmp = (0.30 + 0.16 * u_energy + 0.05 * u_level) * u_warpAmp;
+  float wAmp = (0.30 + 0.16 * u_energy ) * u_warpAmp;
   vec2 fl1 = vec2(
-    snoise(p * 0.70 * u_flowScale + vec2(0.0 + u_seed,  t * 0.40 * sp)),
-    snoise(p * 0.70 * u_flowScale + vec2(4.0 + u_seed, -t * 0.34 * sp)));
+    snoise(p * 0.70 * u_flowScale + vec2(0.0 + u_seed,  t * 0.40)),
+    snoise(p * 0.70 * u_flowScale + vec2(4.0 + u_seed, -t * 0.34)));
   vec2 fl2 = vec2(
-    snoise(p * 1.15 * u_flowScale + 1.1 * fl1 + vec2(9.0 + u_seed,  t * 0.30 * sp)),
-    snoise(p * 1.15 * u_flowScale + 1.1 * fl1 + vec2(2.0 + u_seed, -t * 0.26 * sp)));
+    snoise(p * 1.15 * u_flowScale + 1.1 * fl1 + vec2(9.0 + u_seed,  t * 0.30)),
+    snoise(p * 1.15 * u_flowScale + 1.1 * fl1 + vec2(2.0 + u_seed, -t * 0.26)));
+  vec2 toGaze = p - u_gaze;
+  float nearGaze = exp(-dot(toGaze, toGaze) / 0.30);
   vec2 q = p + wAmp * (fl1 + 0.5 * fl2);
+  q -= 0.46 * u_gaze + u_wake * (0.35 + 1.25 * nearGaze);
   // swirl: rotate the advected lookup about center (0 = identity → no change)
   float sa = u_swirl * t;
   q = mat2(cos(sa), -sin(sa), sin(sa), cos(sa)) * q;
@@ -233,13 +244,12 @@ void main(){
   // ---- MESH GRADIENT: colour anchors drifting on elliptical orbits, blended with
   //      gaussian weights in OKLab. anchorSpread scales orbit radii; orbitSpeed scales
   //      angular speed; seed phases each orb apart. ----
-  float os = u_orbitSpeed;
   vec2 cen[5];
-  cen[0] = vec2(0.30, 0.24) * u_anchorSpread * vec2(cos(t * 0.27 * sp * os + 0.0 + u_seed), sin(t * 0.31 * sp * os + 0.0 + u_seed));
-  cen[1] = vec2(0.66, 0.60) * u_anchorSpread * vec2(cos(t * 0.22 * sp * os + 1.7 + u_seed), sin(t * 0.25 * sp * os + 1.7 + u_seed));
-  cen[2] = vec2(0.58, 0.66) * u_anchorSpread * vec2(cos(-t * 0.20 * sp * os + 3.1 + u_seed), sin(t * 0.23 * sp * os + 3.1 + u_seed));
-  cen[3] = vec2(0.70, 0.64) * u_anchorSpread * vec2(cos(t * 0.18 * sp * os + 4.6 + u_seed), sin(-t * 0.24 * sp * os + 4.6 + u_seed));
-  cen[4] = vec2(0.44, 0.50) * u_anchorSpread * vec2(cos(-t * 0.26 * sp * os + 2.2 + u_seed), sin(t * 0.20 * sp * os + 2.2 + u_seed));
+  cen[0] = vec2(0.30, 0.24) * u_anchorSpread * vec2(cos(o * 0.27 + 0.0 + u_seed), sin(o * 0.31 + 0.0 + u_seed));
+  cen[1] = vec2(0.66, 0.60) * u_anchorSpread * vec2(cos(o * 0.22 + 1.7 + u_seed), sin(o * 0.25 + 1.7 + u_seed));
+  cen[2] = vec2(0.58, 0.66) * u_anchorSpread * vec2(cos(-o * 0.20 + 3.1 + u_seed), sin(o * 0.23 + 3.1 + u_seed));
+  cen[3] = vec2(0.70, 0.64) * u_anchorSpread * vec2(cos(o * 0.18 + 4.6 + u_seed), sin(-o * 0.24 + 4.6 + u_seed));
+  cen[4] = vec2(0.44, 0.50) * u_anchorSpread * vec2(cos(-o * 0.26 + 2.2 + u_seed), sin(o * 0.20 + 2.2 + u_seed));
 
   vec3 cols[5];
   cols[0] = u_c0; cols[1] = u_c1; cols[2] = u_c2; cols[3] = u_c3; cols[4] = u_c0;
@@ -257,10 +267,12 @@ void main(){
   vec3 col = clamp(oklab2srgb(acc / max(wsum, 1e-4)), 0.0, 1.0);
 
   // ---- soft moving SHEEN bloom: the satin light catch. sheen scales strength + size. ----
-  vec2 sc = 0.40 * vec2(cos(t * 0.32 * sp + 1.0), sin(t * 0.27 * sp + 1.0));
+  vec2 sc = 0.40 * vec2(cos(t * 0.32 + 1.0), sin(t * 0.27 + 1.0));
   float sd = length(q - sc);
   float sheen = exp(-sd * sd / (0.13 * u_sheen)) * (((0.07 + 0.10 * u_playing) + 0.12 * u_glow) * u_sheen);
   col += mix(vec3(1.0), u_c1, 0.40) * sheen;
+
+  col += mix(vec3(1.0), u_c1, 0.55) * nearGaze * 0.24 * u_pull;
 
   // liveliness: idle breathes gently; voice adds a soft overall lift via the glow env
   float breath = 0.97 + 0.03 * sin(t * 0.6);
@@ -277,7 +289,9 @@ void main(){
   col *= mix(0.72, 1.0, u_bloom);
 
   // gentle rounded-body falloff
-  col *= 1.0 - 0.10 * smoothstep(0.5, 1.0, dn);
+  col *= 1.0 - 0.20 * smoothstep(0.45, 1.0, dn);
+
+  col *= 1.0 + 0.16 * dot(p / DISC_R, vec2(-0.45, 0.89));
 
   // ---- INNER LANTERN: a broad warm core that drifts with the silk. ----
   vec2 lc = 0.10 * fl1;
@@ -286,7 +300,7 @@ void main(){
   vec3 lantern = mix(vec3(1.0, 0.97, 0.93), u_c1, 0.55);
   // the idle ember (0.06) + its central darkening are gated by bloom, so a RESTING orb is
   // flat paint (no glowing "eye"); only the focal / playing orb lights from within.
-  float coreAmt = 0.06 * u_bloom + 0.10 * u_playing + mix(0.22, 0.30, u_energy) * u_glow * u_playing;
+  float coreAmt = 0.06 * u_bloom + 0.04 * u_playing + mix(0.12, 0.16, u_energy) * u_glow * u_playing;
   col *= 1.0 - 0.12 * core * u_bloom;
   col += lantern * core * coreAmt;
 
@@ -347,13 +361,14 @@ export function buildGL(gl: WebGL2RenderingContext): GLState | null {
   return {
     gl, program, vao,
     u: {
-      res: u("u_res"), origin: u("u_origin"), time: u("u_time"), level: u("u_level"), glow: u("u_glow"),
+      res: u("u_res"), origin: u("u_origin"), time: u("u_time"), glow: u("u_glow"),
       energy: u("u_energy"), playing: u("u_playing"),
       c0: u("u_c0"), c1: u("u_c1"), c2: u("u_c2"), c3: u("u_c3"),
       seed: u("u_seed"), flowScale: u("u_flowScale"), warpAmp: u("u_warpAmp"), swirl: u("u_swirl"),
-      anchorSpread: u("u_anchorSpread"), orbitSpeed: u("u_orbitSpeed"), sheen: u("u_sheen"),
+      anchorSpread: u("u_anchorSpread"), orbit: u("u_orbit"), sheen: u("u_sheen"),
       petals: u("u_petals"), lobe: u("u_lobe"), grain: u("u_grain"), dim: u("u_dim"),
       bloom: u("u_bloom"),
+      gaze: u("u_gaze"), wake: u("u_wake"), pull: u("u_pull"),
     },
   };
 }
@@ -371,8 +386,8 @@ export function deleteGL(s: GLState) {
  */
 export function drawOrb(
   s: GLState, bx: number, by: number, bw: number, bh: number,
-  t: number, level: number, glow: number, energy: number, playEnv: number,
-  pal: Triple[], design: OrbDesign, bloom = 1,
+  t: number, glow: number, energy: number, playEnv: number,
+  pal: Triple[], design: OrbDesign, bloom = 1, attention: Attention = UNMOVED, orbit = t * design.orbitSpeed,
 ) {
   const { gl, program, vao, u } = s;
   gl.viewport(bx, by, bw, bh);
@@ -381,7 +396,6 @@ export function drawOrb(
   gl.uniform2f(u.origin, bx, by);
   gl.uniform2f(u.res, bw, bh);
   gl.uniform1f(u.time, t);
-  gl.uniform1f(u.level, level);
   gl.uniform1f(u.glow, glow);
   gl.uniform1f(u.energy, energy);
   gl.uniform1f(u.playing, playEnv);
@@ -394,31 +408,37 @@ export function drawOrb(
   gl.uniform1f(u.warpAmp, design.warpAmp);
   gl.uniform1f(u.swirl, design.swirl);
   gl.uniform1f(u.anchorSpread, design.anchorSpread);
-  gl.uniform1f(u.orbitSpeed, design.orbitSpeed);
+  gl.uniform1f(u.orbit, orbit);
   gl.uniform1f(u.sheen, design.sheen);
   gl.uniform1f(u.petals, design.petals);
   gl.uniform1f(u.lobe, design.lobe);
   gl.uniform1f(u.grain, design.grain);
   gl.uniform1f(u.dim, design.dim);
   gl.uniform1f(u.bloom, bloom);
+  gl.uniform2f(u.gaze, attention.x, attention.y);
+  gl.uniform2f(u.wake, attention.wakeX, attention.wakeY);
+  gl.uniform1f(u.pull, attention.pull);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
 /**
  * Homepage wrapper: clear to transparent (straight alpha, NO blend) and draw the single
- * full-canvas disc with the neutral DEFAULT_DESIGN at origin (0,0). Identical signature
- * and output to the original MoodPlayer renderGL.
+ * full-canvas disc at origin (0,0). `design`/`bloom` default to the neutral values, so
+ * every existing call site renders exactly as before; MoodPlayer passes them since the
+ * persona handover (2026-07-31) — the second voice re-inhabits THE disc by relighting
+ * it (own paint DNA + a bloom dip), never by mounting a second one.
  */
 export function renderGL(
-  s: GLState, W: number, H: number, t: number, level: number, glow: number,
+  s: GLState, W: number, H: number, t: number, glow: number,
   energy: number, playEnv: number, pal: Triple[],
+  design: OrbDesign = DEFAULT_DESIGN, bloom = 1, attention: Attention = UNMOVED, orbit = t * design.orbitSpeed,
 ) {
   const { gl } = s;
   if (gl.isContextLost()) return;
   gl.disable(gl.SCISSOR_TEST);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
-  drawOrb(s, 0, 0, W, H, t, level, glow, energy, playEnv, pal, DEFAULT_DESIGN);
+  drawOrb(s, 0, 0, W, H, t, glow, energy, playEnv, pal, design, bloom, attention, orbit);
   gl.bindVertexArray(null);
 }
 
@@ -553,16 +573,20 @@ function oklchToSrgb(L: number, C: number, hDeg: number): Triple {
   return [clamp01(out[0]), clamp01(out[1]), clamp01(out[2])];
 }
 
-// Footer-quality, accent-DOMINANT 4-stop mesh palette in OKLCH (see MoodPlayer notes).
+const MUTED_CHROMA = 0.09;
+const SHADED_BY_MUTING = 0.1;
+
 export function genPalette(c: Triple): Triple[] {
   const [accL, accC, accH] = oklabToOklch(srgbToOklab(c));
-  const baseL = Math.min(0.72, Math.max(0.58, 0.64 + (accL - 0.62) * 0.16));
-  const cA = Math.min(0.195, Math.max(0.145, accC * 0.55 + 0.095));
+  const vivid = Math.min(1, accC / MUTED_CHROMA);
+  const shade = SHADED_BY_MUTING * (1 - vivid);
+  const anchorL = Math.min(0.72, Math.max(0.58, 0.64 + (accL - 0.62) * 0.16)) - shade;
+  const anchorC = Math.min(0.195, Math.max(0.145, accC * 0.55 + 0.095)) * vivid;
   return [
-    oklchToSrgb(baseL, cA, accH),              // c0 anchor / dominant
-    oklchToSrgb(0.90, 0.115, accH + 34),       // c1 light airy tint + sheen
-    oklchToSrgb(0.45, cA * 0.92, accH - 34),   // c2 deep shade
-    oklchToSrgb(0.63, 0.205, accH + 167),      // c3 split-complement jewel
+    oklchToSrgb(anchorL, anchorC, accH),
+    oklchToSrgb(0.90 - shade, 0.115 * vivid, accH + 34),
+    oklchToSrgb(0.45 - shade / 2, anchorC * 0.92, accH - 34),
+    oklchToSrgb(0.63 - shade, 0.16 * vivid, accH - 80),
   ];
 }
 
@@ -600,35 +624,13 @@ export function mixTriple(a: Triple, b: Triple, t: number): Triple {
   return [clamp01(out[0]), clamp01(out[1]), clamp01(out[2])];
 }
 
-// Cyclic hue order (OKLCH) for a set of accents. The idle drift used to walk
-// them in DISPLAY order — orange→green→coral→blue→teal→pink→purple→slate —
-// hopping across the wheel between neighbours. Hue-ordered, every step is a
-// short arc and the idle breath becomes one slow walk AROUND the wheel.
-export function hueOrder(list: string[]): string[] {
-  const hueOf = (hex: string): number => {
-    const c = rgb01(hex);
-    return c ? oklabToOklch(srgbToOklab(c))[2] : 0;
-  };
-  return [...list].sort((x, y) => hueOf(x) - hueOf(y));
-}
+const IDLE_CYCLE = 26;
+const NEUTRAL = "#8a93a0";
 
-// Average a list of hex colours → the resting-light "portrait" blend.
-export function avgHex(list: string[]): string {
-  let r = 0, g = 0, b = 0, n = 0;
-  for (const h of list) { const c = rgb(h); if (c) { r += c[0]; g += c[1]; b += c[2]; n++; } }
-  return n ? toHex(r / n, g / n, b / n) : IDLE_SLATE;
-}
-
-// Idle "mood drift": at rest the orb slowly breathes through the mood accents.
-const IDLE_SLATE = "#8a93a0";
 export function idleDrift(accents: string[], phase: number): string {
-  if (accents.length < 2) return IDLE_SLATE;
-  const CYCLE = 26; // seconds for one full pass through all accents (slow/ambient)
-  const u = ((phase / CYCLE) % 1 + 1) % 1;
-  const f = u * accents.length;
-  const i = Math.floor(f) % accents.length;
-  const between = mixHex(accents[i], accents[(i + 1) % accents.length], f - Math.floor(f));
-  return mixHex(IDLE_SLATE, between, 0.72);
+  const [home, away = home] = accents;
+  if (!home) return NEUTRAL;
+  return mixHex(home, away, 0.5 - 0.5 * Math.cos((phase / IDLE_CYCLE) * 2 * Math.PI));
 }
 
 /* ------------------------------------------------------------------ *
@@ -636,14 +638,18 @@ export function idleDrift(accents: string[], phase: number): string {
  * ------------------------------------------------------------------ */
 
 // MoodPlayer drives its disc through this contract: orb-paint (the silk) is the
-// default; lib/galaxy-paint (the 02 deep-space experiment) is the alternate. State
+// default. State
 // is opaque to the player — method syntax on purpose, so an engine can type its own
 // GL state privately (bivariant parameter checking) and still satisfy the contract.
 export type PaintEngine = {
   buildGL(gl: WebGL2RenderingContext): object | null;
   deleteGL(state: object): void;
-  renderGL(state: object, W: number, H: number, t: number, level: number, glow: number,
-    energy: number, playEnv: number, pal: Triple[]): void;
+  // design/bloom are optional trailing params (method bivariance: an engine that
+  // ignores them still satisfies the contract). The 2D fallback
+  // deliberately takes neither: there the persona handover reads as the palette
+  // crossfade alone, which is the honest floor for a no-WebGL machine.
+  renderGL(state: object, W: number, H: number, t: number, glow: number,
+    energy: number, playEnv: number, pal: Triple[], design?: OrbDesign, bloom?: number, attention?: Attention, orbit?: number): void;
   render2D(c: CanvasRenderingContext2D, W: number, H: number, t: number, glow: number,
     energy: number, playEnv: number, pal: Triple[]): void;
 };

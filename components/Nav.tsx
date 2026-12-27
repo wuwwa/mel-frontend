@@ -101,20 +101,19 @@ export default function Nav({ initialTheme = "dark" }: { initialTheme?: "dark" |
   // Nested menus (e.g. Voice) collapse behind the mobile burger; flat destinations
   // don't need hiding — they show inline in the bar at every width. Right now Voice is
   // commented out in content.ts, so `nested` is empty and NO burger renders: the mobile
-  // bar is just Engine · Studio · Request, all one tap away. Uncomment Voice → the burger
+  // bar is just Engine · Studio · Install, all one tap away. Uncomment Voice → the burger
   // returns automatically, holding only Voice. (User, 2026-07-15: a burger guarding three
   // flat links was ceremony around nothing.)
   const nested = navMenus.filter((m) => m.items);
   const hasNested = nested.length > 0;
-  // THE BUNDLED BUILD HAS ONE PAGE. The copy of this site baked into the Docker image ships
-  // studio.html and 404.html and nothing else (deploy-refresh.sh curates web-byo/ down to
-  // the console, because the marketing site is 30 MB of images and video the console never
-  // touches). Every other nav target therefore 404s there — logo, Home, Engine and Request
-  // all landed on a stock Next 404 with the site header drawn white-on-white above it, which
-  // reads as the app having crashed. NEXT_PUBLIC_MEL_BUNDLED is set for that build only; the
-  // nav then carries the one destination that exists and the mark stops pretending to be a
-  // way home. Nothing changes for the public site.
+  // THE BUNDLED BUILD HAS ONE PAGE — and since 2026-07-24 that page is the studio APP,
+  // which draws its own top bar (brand · status · advanced). The site Nav renders nothing
+  // there: a second header over a one-page app is chrome with no destinations (every other
+  // nav target 404s inside the image — the old trimmed logo+Studio variant was still a
+  // header pretending there was somewhere to go). NEXT_PUBLIC_MEL_BUNDLED is set only by
+  // scripts/build-bundled.mjs; nothing changes for the public site.
   const bundled = process.env.NEXT_PUBLIC_MEL_BUNDLED === "1";
+  if (bundled) return null;
 
   // Home leads, because it is the one destination you reach for when you are lost rather
   // than when you have decided something. Mobile only — see navHome.
@@ -138,12 +137,12 @@ export default function Nav({ initialTheme = "dark" }: { initialTheme?: "dark" |
           </Link>
           <nav aria-label="Main" ref={menusRef} onMouseEnter={cancelClose} onMouseLeave={scheduleClose} className="relative ml-10 hidden items-center gap-7 min-[810px]:flex">
             {!bundled && (
-              <Link href={navHome.href} className={`${mono} opacity-80 transition hover:opacity-100`}>{navHome.label}</Link>
+              <Link href={navHome.href} className={`${mono} -my-3 py-3 opacity-80 transition hover:opacity-100`}>{navHome.label}</Link>
             )}
             {(bundled ? [] : navMenus).map((m) => {
               if (!m.items) {
                 return (
-                  <Link key={m.label} href={m.href!} onMouseEnter={scheduleClose} className={`${mono} opacity-80 transition hover:opacity-100`}>{m.label}</Link>
+                  <Link key={m.label} href={m.href!} onMouseEnter={scheduleClose} className={`${mono} -my-3 py-3 opacity-80 transition hover:opacity-100`}>{m.label}</Link>
                 );
               }
               const isOpen = menu === m.label;
@@ -156,7 +155,7 @@ export default function Nav({ initialTheme = "dark" }: { initialTheme?: "dark" |
               );
             })}
             {/* Studio — its own top-level slot (a direct link, not a dropdown). */}
-            <Link href={navStudio.href} className={`${mono} opacity-80 transition hover:opacity-100`}>{navStudio.label}</Link>
+            <Link href={navStudio.href} className={`${mono} -my-3 py-3 opacity-80 transition hover:opacity-100`}>{navStudio.label}</Link>
             {menu && (
               <div className="group/menu menu-enter absolute left-0 top-full mt-3 w-[400px] divide-y divide-white/10 border border-white/12 bg-night p-2 text-white shadow-[0_24px_60px_-20px_rgba(0,0,0,.5)]">
                 {(navMenus.find((m) => m.label === menu)?.items ?? []).map((item) => (
@@ -170,23 +169,38 @@ export default function Nav({ initialTheme = "dark" }: { initialTheme?: "dark" |
             )}
           </nav>
           <div className="ml-auto flex items-center gap-4">
-            {/* Desktop: Request sits at the far right, as before. */}
+            {/* Desktop: the one action sits at the far right ("Install" since 2026-08-01,
+                "Request" before it — site.signIn.label, still pointing at /request).
+                NO ACCENT COLOUR (owner, 2026-08-01: "keep the INSTALL font as white"). It
+                carried `text-ember` for part of that day, to stop the bar's one ACTION from
+                being the fourth identical word; the ember read as a badge on a bar that is
+                otherwise one grid line of type. The distinction it was making survives without
+                the hue: this link sits at FULL opacity while Home / Engine / Studio sit at 80,
+                so it is the brightest word in the bar. Do not re-propose ember here.
+                No literal `text-white` either — the colour is inherited from the header's `fg`,
+                which flips to `text-night` over a light section. Hardcoding white would make
+                the CTA the one invisible item on /studio's light bands.
+                NOT a button: nav pass 5 tore out the floating pill clusters as the last of
+                the Giga-replica styling and rebuilt this bar as the page's topmost grid line,
+                which a bordered box breaks — and at h-14 a px-6 py-3 control fills two thirds
+                of the bar. */}
             {!bundled && (
-              <a href={site.signIn.href} className={`hidden ${mono} opacity-80 transition hover:opacity-100 min-[810px]:block`}>{site.signIn.label}</a>
+              <a href={site.signIn.href} className={`-my-3 hidden py-3 ${mono} transition hover:opacity-80 min-[810px]:block`}>{site.signIn.label}</a>
             )}
 
-            {/* Mobile: the flat destinations shown inline (Engine · Studio · Request) —
+            {/* Mobile: the flat destinations shown inline (Engine · Studio · Install) —
                 nothing hidden, everything one tap away. The burger appears only when a
                 nested menu (Voice) is present to disclose. */}
             <nav aria-label="Primary" className="flex items-center gap-6 min-[810px]:hidden">
               {flatLinks.map((l) => {
-                // Request is the one action — ember + full opacity, so the row reads as
-                // two quiet links + one warm CTA instead of three identical words. `text-ember`
-                // (never the hex — verify.mjs guards it) is the site's "one accent" language.
+                // The signIn link is the one action — FULL opacity against the others' 80, so
+                // the row reads as quiet links plus one lit CTA instead of identical words.
+                // It was ember here too until 2026-08-01; see the desktop note above for why
+                // the accent came out and why the colour is inherited rather than `text-white`.
                 const isCta = l.href === site.signIn.href;
                 return (
                   <Link key={l.href} href={l.href}
-                    className={isCta ? `${mono} text-ember transition hover:opacity-80` : `${mono} opacity-80 transition hover:opacity-100`}>{l.label}</Link>
+                    className={`-my-3 py-3 ${mono} transition ${isCta ? "hover:opacity-80" : "opacity-80 hover:opacity-100"}`}>{l.label}</Link>
                 );
               })}
               {hasNested && (
@@ -207,7 +221,7 @@ export default function Nav({ initialTheme = "dark" }: { initialTheme?: "dark" |
           <div className="px-4 pb-10">
             {nested.map((m) => (
               <div key={m.label} className="border-t border-white/15 pb-8 pt-4">
-                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-white/45">{m.label}</p>
+                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-white/55">{m.label}</p>
                 <div className="mt-4">
                   {m.items!.map((i) => (
                     <Link key={i.title} href={i.href} onClick={() => setOpen(false)} className="flex h-10 items-center text-[16px]">

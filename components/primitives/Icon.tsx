@@ -16,9 +16,6 @@ const paths: Record<string, ReactNode> = {
   lock: <path d="M5 11h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1ZM8 11V7a4 4 0 0 1 8 0v4M12 15v3" />,
   cursor: <path d="M4 4l7.1 16 2.2-6.7L20 11.1 4 4ZM13.3 13.3L19 19" />,
   play: <path d="M7 4l13 8-13 8V4Z" />,
-  // the clipboard pair, for copy affordances: front sheet + the back sheet peeking out
-  copy: <path d="M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM6 16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" />,
-  check: <path d="M20 6L9 17l-5-5" />,
 };
 
 export type IconProps = { name: string; size?: number; className?: string; style?: React.CSSProperties };

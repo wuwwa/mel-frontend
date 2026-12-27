@@ -1,60 +1,79 @@
 <!doctype html>
 <!--
-  Source for public/og/og-default.png (the social-share card). Editable, unlike
-  the old opaque PNG. Render to PNG with:  node scripts/make-og.mjs
-  Design matches the site: night bg, ember eyebrow, Source-Serif headline, and a
-  glowing orb echoing the on-site voice visualizer (replacing the old flat bars).
+  SOURCE OF public/og/og-default.png — the 1200x630 social share card.
+  Render it with:  node scripts/make-og.mjs        (needs the static export in ./out)
+
+  This file is tracked BECAUSE the card carries copy, and copy changes. Until 2026-07-26 the
+  shipped PNG and this source had drifted completely apart: the PNG said "00 / MEL — ONE
+  VOICE, EIGHT MOODS" and "A voice with a pulse. Close enough to feel.", this file said "Meet
+  Mel.", and the render script the header promised (make-og.mjs) did not exist at all. So the
+  card kept advertising an eight-mood count and a line of ad-poetry for weeks after both were
+  struck from every other surface. If you change the copy on the card, re-run the script.
+
+  FONTS are the site's own (app/fonts.ts: Inter, Geist Mono, Newsreader — all SIL OFL).
+  make-og.mjs copies the @font-face rules and the --ff-* variables out of the built CSS in
+  ./out, so build first. They replace the NEXT_FONTS marker in the style block.
 -->
 <html lang="en">
 <head>
-<meta charset="utf-8" />
+<meta charset="utf-8">
+<title>og</title>
 <style>
-  @font-face { font-family: serif4; src: url("https://giga.ai/_next/static/media/83e7eea712366c5f-s.p.woff2") format("woff2"); font-weight: 400; }
-  @font-face { font-family: mono; src: url("https://giga.ai/_next/static/media/190ce5722df8cd22-s.p.woff2") format("woff2"); font-weight: 400; }
+  /*NEXT_FONTS*/
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1200px; height: 630px; }
   body {
-    background: oklch(0.163 0.003 30);
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(80% 70% at 82% 6%, rgba(232,238,248,0.055) 0%, transparent 72%),
+      linear-gradient(180deg, #17130f 0%, #141110 46%, #100d0c 100%);
     color: #fff;
-    font-family: serif4, Georgia, serif;
-    position: relative;
-    overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 66px 72px;
   }
-  .pad { padding: 86px 90px; position: relative; z-index: 2; }
-  .eyebrow {
-    font-family: mono, monospace; font-size: 22px; letter-spacing: 3px;
-    text-transform: uppercase; color: rgba(255,255,255,.62);
-    display: flex; align-items: center; gap: 14px;
+  /* the site's sign-off wordmark, bled off the corner — the same device that grounds
+     /studio/console, so the card is built from the site's parts rather than invented ones */
+  .mark {
+    position: absolute; right: -0.16em; bottom: -0.50em;
+    font-family: var(--ff-serif), serif; font-weight: 300; font-size: 500px; line-height: .78;
+    letter-spacing: -0.03em; color: rgba(255,250,244,0.030); white-space: nowrap;
   }
-  .dot { width: 11px; height: 11px; border-radius: 999px; background: #e8a23c; }
-  h1 { font-size: 118px; font-weight: 400; letter-spacing: -3px; margin-top: 40px; line-height: 1; }
-  .sub { font-size: 40px; color: rgba(255,255,255,.6); margin-top: 26px; letter-spacing: -.5px; }
-  /* glowing orb, bottom-right — echoes the on-site visualizer */
-  .orb-wrap { position: absolute; right: -60px; bottom: -120px; width: 540px; height: 540px; z-index: 1; }
-  .glow {
-    position: absolute; inset: 0; border-radius: 999px;
-    background: radial-gradient(circle, rgba(232,162,60,.30), rgba(232,162,60,0) 62%);
+  .row { position: relative; display: flex; align-items: center; gap: 14px; }
+  .row svg { width: 34px; height: 34px; display: block; }
+  .name { font-family: var(--ff-sans), sans-serif; font-weight: 500; font-size: 31px; letter-spacing: -0.01em; }
+  .stack { position: relative; }
+  h1 {
+    font-family: var(--ff-serif), serif; font-weight: 300; font-size: 76px; line-height: 1.06;
+    letter-spacing: -0.015em; max-width: 20ch;
   }
-  .ring {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
-    border-radius: 999px; border: 2px solid;
+  .foot {
+    position: relative; margin-top: 30px; font-family: var(--ff-mono), monospace; font-size: 17px;
+    letter-spacing: 0.11em; text-transform: uppercase; color: rgba(255,255,255,0.42);
   }
-  .r1 { width: 300px; height: 300px; border-color: rgba(232,162,60,.9); box-shadow: 0 0 40px rgba(232,162,60,.45); }
-  .r2 { width: 224px; height: 250px; border-color: rgba(232,162,60,.5); }
-  .r3 { width: 350px; height: 318px; border-color: rgba(232,162,60,.22); }
 </style>
 </head>
 <body>
-  <div class="orb-wrap">
-    <div class="glow"></div>
-    <div class="ring r3"></div>
-    <div class="ring r1"></div>
-    <div class="ring r2"></div>
+  <div class="row">
+    <!-- the Signal Ring (app/icon.svg), the real mark. NOT the asterisk/sunburst the old card
+         carried — StudioConsole.tsx avoids that shape for exactly the same reason. -->
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="13" fill="none" stroke="#ff4d00" stroke-width="0.6" opacity="0.3"/>
+      <path fill="#ff4d00" d="M5.95 5.479A14.55 14.55 0 0 1 15.454 1.46L13.679 4.788A11.45 11.45 0 0 0 6.828 9.147ZM18.949 1.752A14.55 14.55 0 0 1 27.656 7.291L23.909 7.72A11.45 11.45 0 0 0 16.43 4.558ZM30.5 17.21A14.55 14.55 0 0 1 29.789 20.645L27.307 17.806A11.45 11.45 0 0 0 27.41 15.047ZM23.241 28.62A14.55 14.55 0 0 1 20.01 29.987L20.937 26.331A11.45 11.45 0 0 0 23.266 24.849ZM16.546 30.54A14.55 14.55 0 0 1 6.767 27.245L10.302 25.932A11.45 11.45 0 0 0 18.321 27.212ZM4.344 24.709A14.55 14.55 0 0 1 2.599 21.667L6.339 22.146A11.45 11.45 0 0 0 8.091 24.28ZM1.632 18.295A14.55 14.55 0 0 1 1.5 14.79L4.59 16.953A11.45 11.45 0 0 0 5.149 19.656Z"/>
+      <circle cx="16" cy="16" r="3.6" fill="#ff4d00"/>
+    </svg>
+    <span class="name">Mel</span>
   </div>
-  <div class="pad">
-    <div class="eyebrow"><span class="dot"></span> Iris voice study</div>
-    <h1>Meet Mel.</h1>
-    <div class="sub">A voice with a pulse.</div>
+
+  <div class="stack">
+    <h1>Text to speech that runs on your own machine.</h1>
+    <!-- The model, named. The headline says what it does; this says what it IS, which is
+         the honest technical register the owner asked for (2026-07-26: "I do NOT want to
+         emphasize anything that says voice-cloning. this is not that"). CSM-1B plus the work
+         around it is the actual answer to "what is this", and it tells a technical reader
+         more in six words than a capability claim would. -->
+    <p class="foot">CSM-1B, plus a pile of augments. One consumer GPU.</p>
   </div>
+
+  <span class="mark">Mel</span>
 </body>
 </html>

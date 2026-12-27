@@ -1,5 +1,5 @@
 {
-  "$comment": "Input for scripts/new-variant.mjs --config. Every key is optional — omitted values keep the current (Giga) value. See SKILL.md §11 for what each step means.",
+  "$comment": "Input for scripts/new-variant.mjs --config. Every key is optional — omitted values keep the current (Mel) value. See SKILL.md §7.",
   "site": {
     "name": "Acme",
     "url": "https://acme.example",
@@ -28,7 +28,5 @@
     "fog": "rgba(255, 255, 255, 0.64)",
     "ash": "#6b7280",
     "ring": "oklch(0.68 0.17 230)"
-  },
-  "fonts": "system",
-  "assetBase": "https://giga.ai"
+  }
 }

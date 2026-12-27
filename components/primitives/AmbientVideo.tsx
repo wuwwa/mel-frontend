@@ -17,8 +17,15 @@ type NavX = Navigator & { connection?: { saveData?: boolean } };
  * or play — `preload="none"` means the clip is not even fetched, and the poster frame is
  * the whole picture. The markup is identical either way, so this client-only gate carries
  * no hydration risk.
+ *
+ * `rate` re-times a clip whose own pace is wrong for where it ended up. It is set here
+ * rather than baked into the file because a slowed re-encode either holds frames — which
+ * freezes texture into visible steps — or drops the frame rate until the motion stutters.
+ * playbackRate costs nothing, and it keeps one file on disk for every use of the clip.
+ * Below about 0.3 the browser starts showing each source frame long enough to read as a
+ * slideshow; if a clip needs to go slower than that, re-cut it.
  */
-export function AmbientVideo({ src, poster, className = "" }: { src: string; poster?: string; className?: string }) {
+export function AmbientVideo({ src, poster, className = "", rate }: { src: string; poster?: string; className?: string; rate?: number }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
@@ -27,12 +34,15 @@ export function AmbientVideo({ src, poster, className = "" }: { src: string; pos
     const save = !!(navigator as NavX).connection?.saveData;
     if (reduce || save) return; // hold the poster, fetch nothing
     const io = new IntersectionObserver(([e]) => {
+      // re-applied on every approach, not once on mount: with preload="none" there is no
+      // media loaded at mount to carry the property, and a source swap resets it.
+      if (rate) v.playbackRate = rate;
       if (e.isIntersecting) void v.play().catch(() => { /* decode/policy hiccup — stays on the poster */ });
       else v.pause();
     }, { rootMargin: "200px 0px", threshold: 0.01 });
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [rate]);
   // poster keeps a real frame up before decode / if autoplay is policy-blocked (never a black box)
   return <video ref={ref} className={className} src={src} poster={poster} muted loop playsInline preload="none" aria-hidden />;
 }

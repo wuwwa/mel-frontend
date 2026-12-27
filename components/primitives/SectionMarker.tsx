@@ -17,19 +17,19 @@ export function SectionMarker({
   tone = "dark",
   className = "",
 }: {
-  no: string;
+  no?: string;
   label: string;
   meta?: ReactNode;
   tone?: "dark" | "light";
   className?: string;
 }) {
   const rule = tone === "dark" ? "border-white/20" : "border-black/15";
-  const dim = tone === "dark" ? "text-white/45" : "text-ash";
+  const dim = tone === "dark" ? "text-white/55" : "text-ash"; // /55 = ~6:1 on night (WCAG AA 4.5:1)
   return (
     <div className={`border-t ${rule} pt-4 ${className}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <p className={`font-mono text-[12px] uppercase tracking-[0.12em] ${dim}`}>
-          {no} / {label}
+          {no && `${no} / `}{label}
         </p>
         {meta && <div className={`font-mono text-[12px] uppercase tracking-[0.12em] ${dim}`}>{meta}</div>}
       </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-export type RevealProps = { children: ReactNode; delay?: number; className?: string };
+export type RevealProps = { children: ReactNode; delay?: number; className?: string; appear?: boolean };
 
 /**
  * Fade-up entrance wrapper. Animates each element in as it scrolls into view
@@ -11,12 +11,21 @@ export type RevealProps = { children: ReactNode; delay?: number; className?: str
  * already in the initial viewport reveals immediately. Honors reduced-motion by
  * showing instantly. `delay` staggers siblings; `className="reveal-lg"` gives
  * the hero's larger 0.7s/16px rise.
+ *
+ * `appear={false}` renders already revealed — no entrance at all, from the first
+ * paint. For remounts that are STATE swaps, not arrivals (the 02 range section
+ * re-keys on a persona turn): the entrance belongs to scrolling into a section
+ * once, and replaying it on a swap reads as a page reload.
  */
-export function Reveal({ children, delay = 0, className = "" }: RevealProps) {
+export function Reveal({ children, delay = 0, className = "", appear = true }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Pre-revealed (appear={false}): the className already carries `visible`; the
+    // add() is just belt-and-braces, and no observers are wired at all. Mount-time
+    // decision, deliberately not reactive — callers change it only across remounts.
+    if (!appear) { el.classList.add("visible"); return; }
 
     const reduce = typeof window !== "undefined"
       && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -46,7 +55,9 @@ export function Reveal({ children, delay = 0, className = "" }: RevealProps) {
     io.observe(el);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
+    // appear is a mount-time decision (see above) — re-running on a flip is unwanted.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+  return <div ref={ref} className={`reveal ${appear ? "" : "visible"} ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
 }

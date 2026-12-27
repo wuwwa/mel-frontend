@@ -1,57 +1,46 @@
-# dependencies / build artifacts
+# dependencies / build output
 node_modules/
 .next/
 .next*/
-.next-build/
 out/
 out-bundled/
 preview/
 tsconfig.tsbuildinfo
 
-# self-hosted asset mirror — regenerable via `node scripts/download-assets.mjs`,
-# and the mirrored files are the live site's copyrighted media. Ignore the
-# mirror's CONTENTS, but NOT the public/ dir itself (so git can descend into it
-# and re-include our originals below). NOTE: git can't un-ignore a path under an
-# ignored DIRECTORY, so we ignore by glob (public/*) and re-include per subtree.
-public/*
-# ...our ORIGINAL Mel assets MUST be tracked: the voice clips (the whole point
-# of the showcase) and the OG image.
-!public/audio/
-!public/og/
-# Self-hosted asset mirror (SELF_HOST=true): fonts + images/video + remote assets
-# pulled from the CDN by scripts/download-assets.mjs. TRACKED so a clean clone /
-# the Docker build ships them (the image can't reach the CDN at runtime).
-# NOTE (IP): for a truly standalone product, replace fonts + the ambient video
-# with your own/licensed assets. See DEPLOY.md.
-!public/fonts/
-!public/assets/
-# Top-level images live directly under public/, so a subtree negation can't reach
-# them — re-include explicitly. Add new ones here. (A page rendering a top-level
-# public/ image that is NOT listed here ships locally but is MISSING from every clone.)
-!public/hero-home.webp
-!public/home-vista.webp
-!public/hiw-hero-wash.webp
-!public/machine-desk.webp
-!public/studio-scene.webp
-!public/contact-dusk.webp
-# The one-command installer served at /get and /get.sh (under public/*, so re-include
-# explicitly). These ARE the product entry point - version-control them rather than
-# leaving them only on the deployed image and the live /get URL.
-!public/get.ps1
-!public/get.sh
+# Everything under public/ is tracked.
 
 # variant scaffolds (scripts/new-variant.mjs default destination)
 variants/
 
-# screenshot grids (scripts/screenshots.mjs output — review artifacts, regenerable)
+# Screenshots and review artifacts. Never commit these: a headless browser
+# profile holds cookies and saved logins.
 shots/
-# loose screenshot review artifacts at repo root
-/*.jpeg
-/*.png
+shots*/
+screenshots/
+*.png
+!app/*.png
+!public/**/*.png
+*.jpeg
+!public/**/*.jpeg
+.chrome-profile/
+*-profile/
+.playwright-mcp/
+
+# local notes and scratch
+_archive/
+_backlog/
+VOICE-BACKEND-CHANGES.md
+.ds-sync/
+ds-bundle/
+.design-sync/
+*.part
+*.wav
+!public/audio/**/*.wav
 
 .DS_Store
 
-# local env - contact-form endpoint/key (never commit secrets)
+# local env - contact-form Mongo endpoint/key (never commit secrets)
 .env
 .env.local
 .env*.local
+

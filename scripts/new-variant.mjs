@@ -1,35 +1,31 @@
 #!/usr/bin/env node
 /**
  * Stamp out a new brand variant of this project — the mechanical half of the
- * proven 9-step rebrand guide in SKILL.md §11.
+ * rebrand steps in SKILL.md §7.
  *
  * Usage:
  *   node scripts/new-variant.mjs <dest-dir> [--config brand.json] [--force]
  *
- *   <dest-dir>   e.g. variants/acme (variants/ is gitignored). In the Cowork
- *                sandbox keep the destination inside a mounted folder or it
- *                won't reach the host machine.
+ *   <dest-dir>   e.g. variants/acme (variants/ is gitignored).
  *   --config     JSON file shaped like brand.config.example.json (all keys
  *                optional). Without it you get a plain copy.
  *   --force      overwrite an existing destination's files.
  *
  * What it automates (and the §11 step it covers):
  *   copy        sources/scripts/docs; skips node_modules, out, preview,
- *               .next, .git, _archive, variants, public, giga.bundle, debris
+ *               .next, .git, _archive, variants, public
  *   site chrome → lib/content.ts `site` object rebuilt from config   (step 1)
  *               + any literal occurrences of the old trustUrl in
  *               content.ts data (navMenus/footerCols) swapped         (step 3, partial)
  *   colors      → app/globals.css @theme --color-* tokens             (step 5)
- *   fonts       → "system": strips hotlinked @font-face rules and
- *               removes those families from the five --font-* stacks  (step 6)
- *   asset origin→ lib/assets.ts ASSET_BASE                            (step 7)
+ *   (fonts live in app/fonts.ts — swap them there by hand)
  *   verify.mjs  → sign-in homepage invariant follows config           (step 9, partial)
  *   then records the config as <dest>/variant.json and runs
  *   `node scripts/verify.mjs --src-only` in the variant.
  *
  * What stays MANUAL (printed as a checklist at the end): logo SVG, page
  * copy + metadata titles, FeatureCard tints/gradients, verify.mjs route
- * markers after copy rewrites, and the build itself (SKILL.md §9 recipe).
+ * markers after copy rewrites, and the build itself (SKILL.md §7).
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync, copyFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -49,7 +45,7 @@ if (existsSync(dest) && readdirSync(dest).length && !FORCE) {
 const cfg = cfgPath ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
 
 // ---------- 1. copy ----------
-const SKIP = new Set(["node_modules", "out", "preview", ".next", ".git", "_archive", "variants", "public", "giga.bundle", "tsconfig.tsbuildinfo", "variant.json"]);
+const SKIP = new Set(["node_modules", "out", "preview", ".next", ".git", "_archive", "variants", "public", "tsconfig.tsbuildinfo", "variant.json"]);
 const skip = (name) => SKIP.has(name) || /^gittest|^renametest|\.part$|\.new\.tsx$/.test(name);
 let copied = 0;
 const copyDir = (from, to) => {
@@ -109,25 +105,6 @@ if (cfg.colors) {
   });
 }
 
-// ---------- 4. fonts (app/globals.css) ----------
-if (cfg.fonts === "system") {
-  edit("app/globals.css", (s) => {
-    const dropped = [...s.matchAll(/@font-face \{ font-family: ([\w-]+);[^\n]*\n/g)].map((m) => m[1]);
-    s = s.replace(/@font-face \{[^\n]*\n/g, "");
-    s = s.replace(/(--font-[\w-]+:)([^;]+);/g, (_, key, stack) => {
-      const kept = stack.split(",").map((f) => f.trim()).filter((f) => !dropped.includes(f));
-      return `${key} ${kept.join(", ")};`;
-    });
-    console.log(`  removed ${dropped.length} hotlinked @font-face rules (${[...new Set(dropped)].join(", ")})`);
-    return s;
-  });
-}
-
-// ---------- 5. asset origin (lib/assets.ts) ----------
-if (cfg.assetBase) {
-  edit("lib/assets.ts", (s) => s.replace(/ASSET_BASE = "[^"]+"/, `ASSET_BASE = "${cfg.assetBase}"`));
-}
-
 // ---------- 6. verify.mjs invariants that follow the config ----------
 if (cfg.site?.signIn?.href) {
   const host = new URL(cfg.site.signIn.href).host;
@@ -141,17 +118,17 @@ if (cfg.site?.url) {
 }
 
 // ---------- 7. provenance + verify ----------
-writeFileSync(join(dest, "variant.json"), JSON.stringify({ stampedFrom: "giga-replica", date: new Date().toISOString().slice(0, 10), config: cfg }, null, 2));
+writeFileSync(join(dest, "variant.json"), JSON.stringify({ stampedFrom: "mel", date: new Date().toISOString().slice(0, 10), config: cfg }, null, 2));
 const v = spawnSync(process.execPath, [join(dest, "scripts/verify.mjs"), "--src-only"], { stdio: "inherit", cwd: dest });
 
 console.log(`
-remaining manual steps (SKILL.md §11):
+remaining manual steps (SKILL.md §7):
   2. logo  — replace the <svg> in components/LogoMark.tsx
   4. copy  — rewrite the \`home\` object + page-local data blocks; sweep
              metadata titles:  grep -rn '— Giga\\|- Giga' app/
   5b. tints — per-page accents (\`accents\` map) + FeatureCard tint hexes in page files
-  6b. fonts — if not using "system", add your own @font-face + --font-* stacks
+  6b. fonts — swap the typefaces in app/fonts.ts
   9. verify — update BRAND.routeMarkers/homepageInvariants in scripts/verify.mjs
              as you rewrite copy; keep old-brand regexes in bannedInComponents
-  build & check (SKILL.md §9):  npx tsc --noEmit && npx next build && node scripts/verify.mjs`);
+  build & check (SKILL.md §7):  npx tsc --noEmit && npm run build && node scripts/verify.mjs`);
 process.exit(v.status ?? 1);

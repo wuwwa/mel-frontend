@@ -1,34 +1,30 @@
-import { home, asset, site } from "@/lib/content";
+import { home, asset, site, srcSet } from "@/lib/content";
 import { Reveal, Container, Grid, SectionMarker } from "@/components/primitives";
-import { MoodMarquee } from "./MoodMarquee";
+import { MoodPlayer } from "./MoodPlayer";
 
-/** Homepage hero — the site's dark POSTER register (2026-07-04, third pass).
- *  One objective photograph (grayscale — monochrome discipline, the image as document
- *  not mood), one huge medium-weight grotesk statement flush-left and anchored low,
- *  the sub carried in the right columns, the marker rule on top. No drawn grid lines,
- *  no ghost numerals, no duotone — the book's order shows through ALIGNMENT and
- *  reduction, not by decorating the page with its own scaffolding. */
 export function Hero() {
   const h = home.hero;
   return (
-    <section data-nav-theme="dark" className="relative flex min-h-[100svh] flex-col overflow-hidden bg-black text-white">
+    <section id="voice" data-nav-theme="dark" className="hero relative flex min-h-[100svh] flex-col overflow-hidden bg-black text-white">
       <div aria-hidden className="absolute inset-0 z-0">
         <div className="hero-ocean__bed absolute inset-0" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={asset(h.bg)}
+          srcSet={srcSet(asset(h.bg), h.bgWidths, h.bgFullWidth)}
+          sizes="100vw"
           alt=""
           aria-hidden
           fetchPriority="high"
           className="absolute inset-0 size-full object-cover object-center min-[810px]:brightness-[0.85]"
         />
-        <div className="absolute inset-0 bg-black/30" />
+        <div className="hero__veil absolute inset-0" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-b from-transparent to-black" />
       </div>
 
-      <Container className="relative z-10 flex flex-1 flex-col justify-end pb-16 pt-40">
+      <Container className="hero__copy relative z-10 flex flex-col justify-end">
         <Grid>
-          <Reveal className="col-span-4 sm:col-span-8 lg:col-span-12">
+          <Reveal className="col-span-4 sm:col-span-8 lg:col-span-7">
             <SectionMarker no="00" label={site.name} />
           </Reveal>
           <Reveal className="reveal-lg col-span-4 mt-10 sm:col-span-8 lg:col-span-11">
@@ -41,9 +37,10 @@ export function Hero() {
           </Reveal>
         </Grid>
       </Container>
-      <Container className="relative z-10 pb-8">
-        <MoodMarquee />
-      </Container>
+
+      <div className="hero__sky">
+        <MoodPlayer voice={home.voice} />
+      </div>
     </section>
   );
 }

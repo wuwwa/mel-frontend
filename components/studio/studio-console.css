@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    MEL · STUDIO console — scoped styles. Everything is namespaced under
    `.mel-studio` so nothing leaks into the site. Uses the site's own fonts
-   (geistMono / gigaSansText). Its own dark theme + toggle via [data-studio-theme],
+   (Geist Mono / Inter). Its own dark theme + toggle via [data-studio-theme],
    isolated from the site's nav-theme system. Ported from the glass-console prototype.
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -15,15 +15,15 @@
   --line-2: #38302b;
   --txt: #ece7e1;
   --txt-2: #b3aaa1;
-  --txt-3: #7c736a;
+  --txt-3: #8f867c; /* was #7c736a (~4:1 on --bg); now ~5.2:1 for the 9-11px mono labels */
   --txt-4: #574f49;
   --ember: #e8963c;
   --ember-2: #ff7a3c;
   --ember-dim: #8a5e2c;
   --m-earnest: #8f7ae0; --m-playful: #e07ab0; --m-soothing: #6f9fe0;
 
-  --mono: geistMono, "SF Mono", ui-monospace, "Liberation Mono", monospace;
-  --ui: gigaSansText, interText, Inter, ui-sans-serif, system-ui, sans-serif;
+  --mono: var(--ff-mono), "SF Mono", ui-monospace, "Liberation Mono", monospace;
+  --ui: var(--ff-sans), ui-sans-serif, system-ui, sans-serif;
   --r: 6px;
 
   /* glass strata */
@@ -67,6 +67,16 @@
 .mel-studio button, .mel-studio input, .mel-studio textarea, .mel-studio select { font-family: inherit; color: inherit; margin: 0; }
 .mel-studio button { cursor: pointer; }
 .mel-studio :focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
+/* A region the current mode has switched off (demo greys the Advanced drawer; setup greys
+   the studio behind the voice panel). StudioConsole.setDead() marks it and puts
+   aria-disabled + tabindex="-1" on every control inside; this is the third part — no
+   pointer either. It deliberately does NOT hide anything: the region stays on screen and
+   stays in the accessibility tree, because the reason for greying instead of hiding is
+   that the visitor should still see what the instrument has. */
+/* The group dim itself. One rule for both legs now (setup greys the studio, demo greys the
+   drawer) — deadIn() already names exactly the regions that should carry it, so the mode
+   never needs to be spelled out twice. .55, not .3: see "OFF, NOT BROKEN" further down. */
+.mel-studio [data-dead="true"] { pointer-events: none; opacity: .55; transition: opacity .5s ease; }
 
 /* ══ the glass shell ══ */
 .mel-studio .app {
@@ -82,10 +92,37 @@
     0 30px 70px -28px rgba(0,0,0,.6);
 }
 
-.mel-studio .nm { font-family: var(--mono); font-size: 10px; letter-spacing: .04em; color: var(--txt-3); }
+/* ── CASE (2026-07-26, owner: "with a GUI lower case text feels off") ──────────────────
+   It was off because there was no rule. The console shipped three cases at once: the brand,
+   ADVANCED, GENERATE, USE THIS VOICE and the pad's axes were uppercase; the row labels
+   (mood, energy, quality, seed, breaths, voice) and the small buttons (draft, polish, use my
+   voice, choose a file, record) were raw lowercase; and the values were capitalised. Raw
+   lowercase reads as unfinished next to uppercase chrome — the eye takes it for placeholder
+   text — and this instrument sits inside a site whose mono labels are ALWAYS uppercase and
+   tracked (.eyebrow in globals.css).
+   ONE RULE, applied here and nowhere else: anything that NAMES or that you can PRESS is
+   uppercase mono. Anything that is a VALUE or PROSE keeps its own case — mood names stay
+   Tender, the readouts stay 0.30, the sentences stay sentences. Content.ts keeps every
+   string lowercase because that is the source text; the case is presentation, and lives in
+   this file the way `text-transform: capitalize` on the mood select already did. ────────── */
+.mel-studio .nm { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--txt-3); }
 
+/* ── BAND SEPARATORS ARE TOP RULES (flipped 2026-07-26) ────────────────────────────────
+   Every band used to carry `border-bottom`, and a hidden trailing sibling therefore left a
+   rule stranded 1px inside the shell's own border: in demo mode `.eng` is the last rendering
+   child (`.takes:empty` and `.err:empty` are display:none), so the card drew TWO parallel
+   lines at its bottom edge with no space between them. `.transport` was separating itself
+   from a take list that was not there.
+   A TOP rule only ever draws above a region that is actually rendering, so no future hidden
+   state can strand one — the pattern `.take` / `.take:first-child` already proved in this
+   file. Values are unchanged, so every surviving rule renders at the same pixel; the only
+   visible difference anywhere is that the card bottom stops double-edging (which also fixes
+   it inside /studio act 02).
+   `.rail` simply loses its rule: it is always the first child, and `--glass-rail` is what
+   actually reads as chrome up there. `.pad-cell`'s 520px divider is untouched — that is an
+   internal divider between two never-hidden cells, not a band separator. ─────────────────── */
 /* rail = 2 modules tall (48); gutter padding 12 */
-.mel-studio .rail { display: flex; align-items: center; gap: var(--half); height: calc(var(--line) * 2); padding: 0 var(--gut); border-bottom: 1px solid var(--glass-line); background: var(--glass-rail); }
+.mel-studio .rail { display: flex; align-items: center; gap: var(--half); height: calc(var(--line) * 2); padding: 0 var(--gut); background: var(--glass-rail); }
 .mel-studio .brand { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--txt); display: flex; align-items: center; gap: 8px; }
 .mel-studio .brand svg { width: 13px; height: 13px; color: var(--ember); transition: color .4s; }
 .mel-studio .brand .sub { color: var(--txt-3); }
@@ -101,14 +138,31 @@
    the gray power light + the .eng whisper (owner refinement 2026-07-18) — the dateline
    framing (01 COMING SOON → 02 PREVIEW) still carries the rest. */
 .mel-studio .rail-sp { flex: 1; }
-.mel-studio .advt { height: var(--line); padding: 0 10px; background: none; border: 1px solid var(--glass-line); border-radius: var(--r); color: var(--txt-3); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
-.mel-studio .advt:hover { color: var(--txt); background: var(--glass-hover); }
-.mel-studio .advt[aria-expanded="true"] { color: var(--ember); border-color: var(--ember-dim); }
-/* no backend (the deployed preview) — Advanced would be a lie; the chip says demo */
-.mel-studio[data-mode="demo"] .advt, .mel-studio[data-mode="probing"] .advt { display: none; }
+/* The disclosure control: chevron + word, no box. It is NOT a pill — a bordered chip in the
+   rail was the one piece of chrome in here still shaped like the badges the design law bans,
+   and it read as decoration rather than as something that opens. State lives in the chevron's
+   rotation (closed points right, open points down), which is the convention, so the label
+   never changes and the accent is never spent on it. */
+.mel-studio .advt { display: inline-flex; align-items: center; gap: 6px; height: var(--line); padding: 0 4px 0 2px; background: none; border: none; border-radius: var(--r); color: var(--txt-3); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; transition: color .16s; }
+.mel-studio .advt-chev { width: 11px; height: 11px; flex: none; transition: transform .24s cubic-bezier(.4, 0, .2, 1); }
+.mel-studio .advt:hover { color: var(--txt); }
+.mel-studio .advt[aria-expanded="true"] { color: var(--txt-2); }
+.mel-studio .advt[aria-expanded="true"] .advt-chev { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .mel-studio .advt-chev { transition: none; } }
+/* Deployed site, no engine (2026-07-25, owner: "the site should grey out the relevant stuff
+   that doesn't work"). Advanced used to be hidden outright here, on the grounds that it
+   would be a lie. But this console IS the ad, and hiding the drawer hides the instrument —
+   a visitor never learns the studio has quality, seed, text-check, word timings, breaths or
+   a voice swap. So the toggle stays, the drawer opens, and its contents sit greyed and
+   switched off (readable, announced, not operable — see setDead in StudioConsole); the
+   whisper under the transport already says why. The core loop (type, mood,
+   Generate, takes) stays live, because on the WebAudio stub that part genuinely does work.
+   `probing` still hides it: that state lasts one health check, and a control that appears a
+   beat later reads as a glitch. */
+.mel-studio[data-mode="probing"] .advt { display: none; }
 
 /* input cell: 12 all round; textarea 2 modules tall, text on the module */
-.mel-studio .io { padding: var(--half); border-bottom: 1px solid var(--glass-line); position: relative; }
+.mel-studio .io { padding: var(--half); border-top: 1px solid var(--glass-line); position: relative; }
 .mel-studio .io textarea {
   width: 100%; resize: none; background: var(--glass-well); border: 1px solid var(--glass-line); border-radius: var(--r);
   /* right padding clears the char counter's corner (wrapped text was crowding it at 375) */
@@ -116,11 +170,11 @@
   transition: border-color .15s; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .mel-studio .io textarea::placeholder { color: var(--txt-4); }
-.mel-studio .io textarea:focus { outline: none; border-color: var(--ember-dim); }
+.mel-studio .io textarea:focus { border-color: var(--ember-dim); } /* the ring comes from :focus-visible above */
 .mel-studio .cc { position: absolute; right: calc(var(--half) + 6px); bottom: calc(var(--half) + 4px); font-family: var(--mono); font-size: 10px; color: var(--txt-3); font-variant-numeric: tabular-nums; pointer-events: none; }
 
 /* rack: field cell 12; the field is 5 modules (120); side rows on the module */
-.mel-studio .rack { display: grid; grid-template-columns: calc(var(--line) * 6) 1fr; gap: 0; border-bottom: 1px solid var(--glass-line); }
+.mel-studio .rack { display: grid; grid-template-columns: calc(var(--line) * 6) 1fr; gap: 0; border-top: 1px solid var(--glass-line); }
 .mel-studio .pad-cell { padding: var(--half); border-right: 1px solid var(--glass-line); display: flex; align-items: center; justify-content: center; }
 .mel-studio .side { padding: var(--half); display: flex; flex-direction: column; justify-content: center; gap: var(--half); }
 .mel-studio .side-row { display: grid; grid-template-columns: calc(var(--line) * 1.5) 1fr; align-items: center; gap: var(--half); }
@@ -132,7 +186,7 @@
 .mel-studio .pad-gx { left: 8px; right: 8px; top: 50%; height: 1px; }
 .mel-studio .pad-gy { top: 8px; bottom: 8px; left: 50%; width: 1px; }
 /* 9px + --txt-3: the 8px/--txt-4 originals sat near 2:1 on the glass — still quiet, now legible */
-.mel-studio .pad-lab { position: absolute; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--txt-3); pointer-events: none; text-transform: uppercase; }
+.mel-studio .pad-lab { position: absolute; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: #968c82; pointer-events: none; text-transform: uppercase; }
 .mel-studio .pad-lab.lit { top: 4px; left: 50%; transform: translateX(-50%); }
 .mel-studio .pad-lab.quiet { bottom: 4px; left: 50%; transform: translateX(-50%); }
 .mel-studio .pad-lab.held { left: 4px; top: 50%; transform: translateY(-50%) rotate(-90deg); transform-origin: left center; }
@@ -143,7 +197,9 @@
 
 .mel-studio .side-read { display: flex; gap: var(--half); }
 .mel-studio .side-read span { font-family: var(--mono); font-size: 11px; line-height: var(--line); color: var(--txt-2); }
-.mel-studio .side-read i { color: var(--txt-4); font-style: normal; }
+/* the energy / lean labels are labels, so they follow the rule; the numbers beside them are
+   values and do not */
+.mel-studio .side-read i { color: var(--txt-4); font-style: normal; text-transform: uppercase; letter-spacing: .08em; font-size: 10px; }
 .mel-studio .side-read b { font-weight: 400; color: var(--txt); font-variant-numeric: tabular-nums; }
 
 /* stepper & select: 1 module tall (24) */
@@ -156,38 +212,72 @@
 .mel-studio .sel select { flex: 1; height: 100%; background: transparent; border: none; color: var(--txt); font-family: var(--mono); font-size: 12px; padding: 0 var(--line) 0 0; -webkit-appearance: none; appearance: none; text-transform: capitalize; }
 .mel-studio .sel::after { content: "▾"; position: absolute; right: var(--half); top: 50%; transform: translateY(-50%); color: var(--txt-3); font-size: 10px; pointer-events: none; }
 .mel-studio .sel select:focus { outline: none; }
+/* the select draws no ring of its own (it sits flush in the .sel box); the box takes it */
+.mel-studio .sel:has(select:focus-visible) { outline: 2px solid var(--ember); outline-offset: 1px; }
 .mel-studio .sel:focus-within { border-color: var(--ember-dim); }
 .mel-studio .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 6px -1px currentColor; }
 
 /* ══ Advanced drawer — one toggle, off by default; every control maps to a real API field ══ */
-.mel-studio .adv { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: var(--half); padding: var(--half) var(--gut); border-bottom: 1px solid var(--glass-line); background: var(--glass-rail); }
-.mel-studio .adv[hidden] { display: none; }
+/* The drawer OPENS, it does not appear (2026-07-26). `hidden` meant display:none, which
+   cannot be transitioned, so the card grew ~100px in one frame — markup being toggled, not
+   an instrument opening. A grid row from 0fr to 1fr is the one way to animate to auto
+   height without measuring it. The payoff is the setup → live moment: when a clip installs,
+   the card visibly deepens around the voice panel instead of snapping, which is the "comes
+   alive in place" the setup rules below already promised and never delivered. */
+.mel-studio .adv-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s cubic-bezier(.4, 0, .2, 1); }
+.mel-studio .adv-wrap[data-open="true"] { grid-template-rows: 1fr; }
+/* min-height:0 lets the 0fr track actually reach zero (an auto minimum would otherwise hold
+   the row open at the content's min-content height). */
+.mel-studio .adv-wrap > .adv { overflow: hidden; min-height: 0; transition: padding-block .28s cubic-bezier(.4, 0, .2, 1), border-top-width .28s cubic-bezier(.4, 0, .2, 1); }
+/* overflow:hidden clips CONTENT, never the box's own padding or border — so a 0fr track still
+   measured 25px (12 + 12 padding + 1 border) and the drawer never fully closed. The closed
+   state has to fold those away too, and animating them is what makes the card look like it
+   is opening rather than jumping. */
+.mel-studio .adv-wrap[data-open="false"] > .adv { padding-block: 0; border-top-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .mel-studio .adv-wrap, .mel-studio .adv-wrap > .adv { transition: none; }
+}
+
+.mel-studio .adv { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: var(--half); padding: var(--half) var(--gut); border-top: 1px solid var(--glass-line); background: var(--glass-rail); }
 .mel-studio .adv-row { display: grid; grid-template-columns: calc(var(--line) * 3) 1fr; align-items: center; gap: var(--half); }
 .mel-studio .adv-row .nm { line-height: var(--line); }
 .mel-studio .seg { display: flex; border: 1px solid var(--glass-line); border-radius: var(--r); overflow: hidden; width: fit-content; background: var(--glass-well); }
-.mel-studio .seg button { height: var(--line); padding: 0 10px; background: transparent; border: none; color: var(--txt-3); font-family: var(--mono); font-size: 11px; }
+.mel-studio .seg button { height: var(--line); padding: 0 11px; background: transparent; border: none; color: var(--txt-3); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
 .mel-studio .seg button + button { border-left: 1px solid var(--glass-line); }
 .mel-studio .seg button:hover { color: var(--txt); background: var(--glass-hover); }
 .mel-studio .seg button[aria-pressed="true"] { color: var(--ember); background: color-mix(in oklab, var(--ember) 12%, transparent); }
 .mel-studio .adv input[data-el="seed"] { width: calc(var(--line) * 3.5); height: var(--line); background: var(--glass-well); border: 1px solid var(--glass-line); border-radius: var(--r); color: var(--txt); font-family: var(--mono); font-size: 12px; padding: 0 8px; font-variant-numeric: tabular-nums; }
 .mel-studio .adv input[data-el="seed"]::placeholder { color: var(--txt-4); }
-.mel-studio .adv input[data-el="seed"]:focus { outline: none; border-color: var(--ember-dim); }
-.mel-studio .tog { position: relative; width: calc(var(--line) * 1.5); height: 18px; border-radius: 9px; border: 1px solid var(--glass-line); background: var(--glass-well); padding: 0; }
-.mel-studio .tog i { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--txt-3); transition: left .15s, background .15s; }
-.mel-studio .tog[aria-checked="true"] { border-color: var(--ember-dim); }
+.mel-studio .adv input[data-el="seed"]:focus { border-color: var(--ember-dim); }
+/* THE SWITCH HAS TO LOOK LIKE A SWITCH (2026-07-26, owner: "you wouldn't be able to tell
+   TEXT-CHECK or TIMINGS were toggles"). Two faults, and the second was mine.
+   The track was a 1px --glass-line hairline on a --glass-well fill: at 36x18 against the
+   panel that is under 1.2:1, so what a visitor actually saw was a floating dot with no track
+   at all — and a dot beside a label reads as a status light, which is precisely the thing
+   this console bans. The track now carries a real edge and a filled well, and ON fills it
+   with ember so the two states differ in the WHOLE control, not only in a 12px knob's
+   position. A switch is legible when you can see what the knob is travelling along. */
+.mel-studio .tog { position: relative; width: calc(var(--line) * 1.6); height: 18px; border-radius: 9px; border: 1px solid var(--line-2); background: rgba(0,0,0,.32); padding: 0; box-shadow: inset 0 1px 2px rgba(0,0,0,.35); transition: background .15s, border-color .15s; }
+.mel-studio .tog i { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--txt-2); box-shadow: 0 1px 2px rgba(0,0,0,.45); transition: left .15s, background .15s; }
+.mel-studio .tog:hover { border-color: var(--txt-4); }
+.mel-studio .tog[aria-checked="true"] { border-color: var(--ember-dim); background: color-mix(in oklab, var(--ember) 26%, transparent); }
 .mel-studio .tog[aria-checked="true"] i { left: calc(100% - 14px); background: var(--ember); }
 
 /* ══ Voice panel — "use my voice" (the one panel behind the Advanced entry; on the
    voiceless build, [data-mode="setup"] collapses the console down to it) ══ */
-.mel-studio .vsm { height: var(--line); padding: 0 10px; background: var(--glass-well); border: 1px solid var(--glass-line); border-radius: var(--r); color: var(--txt-2); font-family: var(--mono); font-size: 11px; width: fit-content; }
+.mel-studio .vsm { height: var(--line); padding: 0 11px; background: var(--glass-well); border: 1px solid var(--glass-line); border-radius: var(--r); color: var(--txt-2); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; width: fit-content; }
 .mel-studio .vsm:hover { color: var(--txt); background: var(--glass-hover); }
 .mel-studio .vsm[aria-expanded="true"] { color: var(--ember); border-color: var(--ember-dim); }
 .mel-studio .vsm[aria-disabled="true"] { opacity: .55; pointer-events: none; }
 .mel-studio .vsm[data-el="v-rec"][data-on="true"] { color: var(--ember-2); border-color: color-mix(in oklab, var(--ember-2) 45%, transparent); font-variant-numeric: tabular-nums; }
-.mel-studio .vp { display: flex; flex-direction: column; gap: var(--half); padding: var(--half) var(--gut); border-bottom: 1px solid var(--glass-line); background: var(--glass-rail); }
+.mel-studio .vp { display: flex; flex-direction: column; gap: var(--half); padding: var(--half) var(--gut); border-top: 1px solid var(--glass-line); background: var(--glass-rail); }
 .mel-studio .vp[hidden] { display: none; }
 .mel-studio .vp-lead { display: none; margin: 0; font-size: 12.5px; line-height: var(--line); color: var(--txt-2); }
 .mel-studio[data-mode="setup"] .vp-lead { display: block; }
+/* the model-warming line on the setup surface (voice_ready:false while voiceless) —
+   one quiet mono sentence, no chip */
+.mel-studio .vp-warm { display: none; margin: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; line-height: 18px; color: var(--ember); opacity: .85; }
+.mel-studio[data-mode="setup"] .vp-warm:not([hidden]) { display: block; }
 .mel-studio .vp-state { display: flex; align-items: center; gap: var(--half); }
 .mel-studio .vp-state b { font-weight: 400; font-family: var(--mono); font-size: 11px; color: var(--txt); }
 .mel-studio .vp-src { display: flex; align-items: center; gap: var(--half); flex-wrap: wrap; }
@@ -202,24 +292,123 @@
 .mel-studio .vp-clip .clr:hover { color: var(--txt); background: var(--glass-hover); }
 .mel-studio .vp textarea { width: 100%; resize: none; background: var(--glass-well); border: 1px solid var(--glass-line); border-radius: var(--r); color: var(--txt); font-family: var(--mono); font-size: 12px; line-height: var(--line); padding: 0 var(--half); min-height: calc(var(--line) * 2); }
 .mel-studio .vp textarea::placeholder { color: var(--txt-4); }
-.mel-studio .vp textarea:focus { outline: none; border-color: var(--ember-dim); }
+.mel-studio .vp textarea:focus { border-color: var(--ember-dim); }
 .mel-studio .vp-guide, .mel-studio .vp-note { margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing: .02em; line-height: 18px; color: var(--txt-3); }
+/* An emptied caveat must cost nothing: .vp is a flex column with a 12px gap, so a blank <p>
+   still spends ~30px of the panel. noteSetup is deliberately "" (content.ts) and the note
+   also ships empty in the static export until refreshVoice() knows the edition. */
+.mel-studio .vp-guide:empty, .mel-studio .vp-note:empty { display: none; }
 .mel-studio .vp-act { display: flex; align-items: center; gap: var(--half); }
 .mel-studio .vp-up { height: calc(var(--line) * 1.5); padding: 0 16px; border: 1px solid var(--ember-dim); border-radius: var(--r); background: transparent; color: var(--ember); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; transition: background .16s, border-color .16s; }
 .mel-studio .vp-up:hover { background: color-mix(in oklab, var(--ember) 16%, transparent); border-color: var(--ember); }
 .mel-studio .vp-up[aria-disabled="true"] { opacity: .55; pointer-events: none; }
-.mel-studio .vp-err { font-family: var(--mono); font-size: 10.5px; color: #d08a7f; }
-/* voiceless build: everything but the rail brand and the panel folds away until a clip lands */
-.mel-studio[data-mode="setup"] .io,
-.mel-studio[data-mode="setup"] .rack,
+/* The voice panel's field-level error. Same ink and same entrance as the transport's notice
+   band, because they are the same class of thing and were drawn two different ways: this one
+   simply appeared, that one animated. `:empty` collapses it so the action row does not carry
+   a permanent gap waiting for a failure. */
+.mel-studio .vp-err { font-family: var(--mono); font-size: 10.5px; line-height: var(--line); color: #d08a7f; animation: mel-notice-in .2s cubic-bezier(.4, 0, .2, 1) both; }
+.mel-studio .vp-err:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .mel-studio .vp-err { animation: none; } }
+/* Voiceless build. The studio STAYS VISIBLE from the first moment (2026-07-25, owner: "we
+   should also show the actual studio from the get-go"). A recipient should see the
+   instrument they are setting up, not a lone form on a dark card. It sits dimmed behind the
+   panel until a clip lands, then comes alive in place. This is also closer to the law's
+   "one simple screen, not a wizard" than the old collapse-then-reveal, which was two
+   screens wearing one. StudioConsole marks the same three [data-dead="true"], so a dimmed
+   control is not reachable by keyboard or pointer either — see that rule at the top. */
+/* Advanced stays away while the panel is already up outside the drawer, and the read-along
+   and take list have nothing to show yet.
+   `.takes` CAME OFF THIS LIST WHEN THE SAMPLE TAKE LANDED (2026-07-26) AND WENT STRAIGHT BACK
+   ON, for two reasons that both point the same way:
+     1. Setup mode is reachable ONLY from the BYO Docker image, and the sample provably cannot
+        load there. seedSample fetches /audio/personas/warm.wav, but deploy-refresh.sh curates
+        web-byo/ from a fixed list with no audio/ directory, asserts `[ ! -d web/audio ]`, and
+        fails the build on any stray .wav outside a two-file digest-pinned allowlist. So the
+        justification for showing takes here — "the rack holds a real clip on arrival" — was
+        false in the only build that ever sees this screen.
+     2. Even where it does load, a lit, playable row of real speech sitting under the words
+        "No voice is installed" is the wrong thing to say twice.
+   The sample is therefore SITE-ONLY, and deliberately so: it exists to answer "the console
+   feels bare" on the deployed page, where the alternative is an empty rack and a beep. The
+   image's front door is not bare — it is the voice panel, which is the one thing there that
+   works. If the sample should ship in the image too, that needs a real asset inside the BYO
+   allowlist, which is a WSL-side change to deploy-refresh.sh, not a site change. */
 .mel-studio[data-mode="setup"] .advt,
-.mel-studio[data-mode="setup"] .adv,
-.mel-studio[data-mode="setup"] .transport,
+.mel-studio[data-mode="setup"] .adv-wrap,
 .mel-studio[data-mode="setup"] .ra,
 .mel-studio[data-mode="setup"] .takes { display: none; }
 
+/* ── OFF, NOT BROKEN (2026-07-26) ───────────────────────────────────────────────────────
+   The greying above and in demo used to be a single `opacity: .3` / `.34` over the whole
+   region. That defeats the ruling it implements. At .34 a visitor sees the SHAPES of the
+   instrument — the pad, the mood row, GENERATE, and in the drawer quality / seed /
+   text-check / timings / breaths / voice — without being able to READ any of them, which
+   is the exact opposite of "hiding the drawer hides the instrument". Worse, a uniformly
+   faded panel of controls is the loading-skeleton look, so the Docker image's front door
+   read as broken rather than as an instrument waiting for a voice.
+   Two changes. The group lifts to .55, so the words are legible. And the AFFORDANCE goes
+   rather than just the ink: a dead control keeps its label and loses its fill, its border,
+   its glow and its blur. GENERATE keeping a lit ember ring while inert was the single
+   loudest false affordance on the setup screen — the brightest thing in a dead region,
+   promising a press that does nothing.
+   Kept exactly as they were: pointer-events, setDead's aria-disabled/tabindex bookkeeping,
+   the capture-phase swallow and PASS_THROUGH. Whatever is greyed still leaves the tab
+   order — that pairing is the rule, and this only changes how the greying LOOKS. ───────── */
+/* STRIP THE INVITATION, KEEP THE SILHOUETTE. The first pass took `border-color` off every
+   control in a dead region, which went too far: a switch without its track is a dot, a
+   segmented control without its box is two loose words, and a stepper without its frame is
+   `- 0 +`. That destroys the very thing greying instead of hiding is FOR — a visitor is
+   supposed to learn that the studio has a text-check switch and a breaths stepper. So the
+   fills, glows and blurs go (those are what say "press me"), and the outline stays, muted,
+   because the outline is what says "this is a switch". */
+.mel-studio [data-dead="true"] textarea,
+.mel-studio [data-dead="true"] .pad,
+.mel-studio [data-dead="true"] [data-el="meter"],
+.mel-studio [data-dead="true"] .gen {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* the small controls keep their outline — it is their identity — and lose only the fill */
+.mel-studio [data-dead="true"] .sel,
+.mel-studio [data-dead="true"] .step,
+.mel-studio [data-dead="true"] .seg,
+.mel-studio [data-dead="true"] .tog,
+.mel-studio [data-dead="true"] .vsm,
+.mel-studio [data-dead="true"] input[data-el="seed"] {
+  background: transparent;
+  border-color: var(--line-2);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* an inert switch still shows which way it is set — that is information, not an affordance */
+.mel-studio [data-dead="true"] .tog[aria-checked="true"] { background: color-mix(in oklab, var(--ember) 16%, transparent); border-color: var(--ember-dim); }
+/* the ember ring and the ember word both go with it — a dead button is not the accent */
+.mel-studio [data-dead="true"] .gen { color: var(--txt-2); }
+/* A dead textarea must not advertise a scrollbar: pointer-events are off, so the thumb is a
+   control that cannot be used — and once the fill and border go, it is the loudest thing
+   left in the region. Visible at 375, where the default line wraps past two modules. */
+.mel-studio [data-dead="true"] textarea { overflow: hidden; scrollbar-width: none; }
+.mel-studio [data-dead="true"] textarea::-webkit-scrollbar { display: none; }
+/* the segmented control's internal dividers and the stepper's number cell keep their rules
+   too — they are what make three cells read as one control rather than three words */
+.mel-studio [data-dead="true"] .seg button + button,
+.mel-studio [data-dead="true"] .step .n { border-color: var(--line-2); }
+/* the pressed cell of a dead segmented control still shows the setting, without the ember */
+.mel-studio [data-dead="true"] .seg button[aria-pressed="true"] { background: color-mix(in oklab, var(--txt) 10%, transparent); color: var(--txt-2); }
+/* Labels and readouts inside a dead region: .55 group opacity puts --txt-3 near the 2:1
+   floor this file set at .pad-lab, so lift the small type to compensate. The point of
+   greying is that these words still get read. */
+.mel-studio [data-dead="true"] .nm,
+.mel-studio [data-dead="true"] .pad-lab,
+.mel-studio [data-dead="true"] .side-read i,
+.mel-studio [data-dead="true"] .dur { color: #8d857c; }
+
 /* transport: 12 padding; meter 1 module tall */
-.mel-studio .transport { display: flex; align-items: center; gap: var(--half); padding: var(--half); border-bottom: 1px solid var(--glass-line); }
+.mel-studio .transport { display: flex; align-items: center; gap: var(--half); padding: var(--half); border-top: 1px solid var(--glass-line); }
 .mel-studio [data-el="meter"] { width: calc(var(--line) * 3.5); height: var(--line); background: var(--glass-well); border: 1px solid var(--glass-line); border-radius: var(--r); display: block; }
 .mel-studio .gen {
   flex: 1; height: calc(var(--line) * 1.5); border: 1px solid var(--ember-dim); border-radius: var(--r);
@@ -236,29 +425,50 @@
 @keyframes mel-studio-spin { to { transform: rotate(360deg); } }
 .mel-studio .dur { font-family: var(--mono); font-size: 11px; color: var(--txt-3); font-variant-numeric: tabular-nums; min-width: var(--line); text-align: right; }
 
-/* the off-state whisper — demo mode only. One mono line under the transport ("engine
-   off · takes here are sketches"); vanishes the moment the engine answers. */
-.mel-studio .eng { display: none; padding: 0 var(--gut); font-family: var(--mono); font-size: 10px; letter-spacing: .04em; line-height: var(--line); color: var(--txt-3); border-bottom: 1px solid var(--glass-line); }
+/* ── NOTICES: THE OFF-STATE AND THE FAILURE LINE ────────────────────────────────────────
+   Both used to snap into existence — `display: none` to `display: block` with nothing in
+   between — so a lost engine mid-generation made a band of red text materialise under the
+   button in one frame, shoving the take list down with it. That reads as a page error, not
+   as an instrument reporting. They now ARRIVE: the rule draws, then the words fade up under
+   it. It is the same 200ms the drawer uses, so the console has one speed.
+   Deliberately still not a chip, a badge, or a bordered alert box (design law). The band is
+   the console's own hairline and its own mono; the only thing added is the manner. */
+@keyframes mel-notice-in {
+  from { opacity: 0; transform: translateY(-2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.mel-studio .eng, .mel-studio .err {
+  padding: 0 var(--gut); font-family: var(--mono); line-height: var(--line);
+  border-top: 1px solid var(--glass-line);
+  animation: mel-notice-in .2s cubic-bezier(.4, 0, .2, 1) both;
+}
+/* the off-state — demo mode only; goes the moment the engine answers */
+.mel-studio .eng { display: none; font-size: 10px; letter-spacing: .04em; color: var(--txt-3); }
 .mel-studio[data-mode="demo"] .eng { display: block; }
-
-/* the honest failure line (visible; the sr-only live region announces it) */
-.mel-studio .err { padding: 0 var(--gut); font-family: var(--mono); font-size: 10.5px; line-height: var(--line); color: #d08a7f; border-bottom: 1px solid var(--glass-line); }
+/* the failure line (visible; the sr-only live region announces it in parallel) */
+.mel-studio .err { font-size: 10.5px; color: #d08a7f; }
 .mel-studio .err:empty { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mel-studio .eng, .mel-studio .err { animation: none; }
+}
 /* read-along strip (word timings, Advanced) — a visual echo of the playing take */
-.mel-studio .ra { padding: var(--half) var(--gut); border-bottom: 1px solid var(--glass-line); font-size: 12.5px; line-height: var(--line); color: var(--txt-3); }
+.mel-studio .ra { padding: var(--half) var(--gut); border-top: 1px solid var(--glass-line); font-size: 12.5px; line-height: var(--line); color: var(--txt-3); }
 .mel-studio .ra[hidden] { display: none; }
 .mel-studio .ra span { transition: color .12s; }
 .mel-studio .ra span.on { color: var(--ember); }
 
 /* output: list caps at ~10 module-rows; each take row is 2 modules tall, content centered,
    horizontal gutter 12. The wave sits at 1 module; play/pad-print snap to the module too. */
-.mel-studio .takes { max-height: calc(var(--line) * 10); overflow-y: auto; }
+.mel-studio .takes { max-height: calc(var(--line) * 10); overflow-y: auto; border-top: 1px solid var(--glass-line); }
 .mel-studio .takes:empty { display: none; }
 .mel-studio .take { display: grid; grid-template-columns: var(--line) var(--line) minmax(0, 1fr) calc(var(--line) * 2) auto; align-items: center; gap: var(--half); min-height: calc(var(--line) * 2); padding: 0 var(--gut); border-top: 1px solid var(--glass-line); transition: background .12s; }
 .mel-studio .take:first-child { border-top: none; }
 .mel-studio .take:hover { background: var(--glass-hover); }
 .mel-studio .take.playing { background: color-mix(in oklab, var(--ember) 12%, transparent); }
 .mel-studio .take .pp { position: relative; width: 20px; height: 20px; border-radius: 3px; background: color-mix(in oklab, var(--txt) 5%, transparent); box-shadow: inset 0 0 0 1px var(--glass-line); opacity: .72; transition: opacity .12s; }
+/* the sample has no pad position to print (nobody set one), so its cell holds the row's
+   column open and draws nothing — an empty pad-print would read as "energy 0, lean 0" */
+.mel-studio .take .pp-none { background: none; box-shadow: none; }
 .mel-studio .take:hover .pp, .mel-studio .take.playing .pp { opacity: 1; }
 .mel-studio .take .pp::before, .mel-studio .take .pp::after { content: ""; position: absolute; background: var(--glass-line); }
 .mel-studio .take .pp::before { left: 3px; right: 3px; top: 50%; height: 1px; transform: translateY(-.5px); }

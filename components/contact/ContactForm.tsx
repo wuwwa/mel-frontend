@@ -101,7 +101,7 @@ export function ContactForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? "cf-email-err" : undefined}
-                className="w-full bg-transparent font-mono leading-[1.1] tracking-[-0.02em] text-white outline-none placeholder:text-white/25 [font-variant-ligatures:none]"
+                className="w-full bg-transparent font-mono leading-[1.1] tracking-[-0.02em] text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember placeholder:text-white/25 [font-variant-ligatures:none]"
                 style={BAND_TYPE}
               />
               {/* the control slot beat 01 fills with COPY */}
@@ -109,7 +109,7 @@ export function ContactForm() {
                 <button
                   type="submit"
                   disabled={status === "submitting"}
-                  className="bg-white px-6 py-3 font-mono text-[12px] uppercase tracking-[0.12em] text-night transition hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/40 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="bg-white px-6 py-3 font-mono text-[12px] uppercase tracking-[0.12em] text-night transition hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {status === "submitting" ? f.sending : f.submit}
                 </button>
@@ -134,10 +134,10 @@ export function ContactForm() {
         )}
         {/* The standing promise: shown until a request actually lands, then `sentBody` says the
             same thing in the past tense, so the page never prints it twice. */}
-        {!sent && <p className="text-white/35">{f.note}</p>}
-        {sent && <p className="text-white/35">{f.sentBody}</p>}
+        {!sent && <p className="text-white/55">{f.note}</p>}
+        {sent && <p className="text-white/55">{f.sentBody}</p>}
         {status === "error" && (
-          <p className="text-white/35">
+          <p className="text-white/55">
             {f.errorLead}{" "}
             <a href={site.contactMailto} className="text-white underline underline-offset-4 transition hover:text-white/70">
               {site.contactEmail}

@@ -5,9 +5,12 @@ import { Reveal, Container, Grid, SectionMarker } from "@/components/primitives"
 import { howItWorks as hiw, img } from "@/lib/content";
 
 export const metadata: Metadata = pageMeta({
-  title: "How Mel is made",
+  // The tab carries the NAV LABEL (owner, 2026-07-26), not a sentence about the page:
+  // the bar says ENGINE, the page's own eyebrow says "The engine", and the tab used to
+  // say "How Mel is made" — three names for one destination. One name per thing.
+  title: "Engine",
   description:
-    "Mel runs end to end on one consumer graphics card. The roadmap: the voice, the studio, longform, then live conversation.",
+    "Mel runs end to end on one consumer graphics card. The roadmap: research, longform, locally hosted, then conversational.",
   path: "/how-it-works",
 });
 

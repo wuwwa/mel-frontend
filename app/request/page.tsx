@@ -9,7 +9,10 @@ import { ContactForm } from "@/components/contact/ContactForm";
 export const metadata: Metadata = pageMeta({
   title: "Run Mel",
   description:
-    "One line installs Mel. The voice engine ships as a single container that runs on one consumer NVIDIA GPU, entirely on your own machine. The voice heard on this site is requested by email.",
+    // Trimmed 2026-07-26: at 185 characters this truncated mid-sentence in every unfurl and
+    // search result. The dropped clause (the site's own voice is requested by email) is on
+    // the page itself, where someone who got here can act on it.
+    "One line installs Mel. The engine ships as a single container and runs locally on one consumer NVIDIA GPU.",
   path: "/request",
 });
 
@@ -28,7 +31,7 @@ export const metadata: Metadata = pageMeta({
  * WHAT CHANGED 2026-07-19: the one action in that left column used to be an email field and a
  * Send button, and the owner replied by hand with the build. It became the install command
  * itself — "cause it's an all-in-one command now. Instead of saying email ... we could just
- * put the script in that area". The image is public at wuwwa/mel and mel-voice.fly.dev/get is
+ * put the script in that area". The image is public at wuwwa/mel and https://melspeech.com/get is
  * live, so the form was gatekeeping something anyone can already run. Under the command sit
  * the minimum requirements at footnote scale (owner: "in a much smaller area").
  *
@@ -62,7 +65,7 @@ export const metadata: Metadata = pageMeta({
  * headline the old 02 used) and the bird-branch watercolor (contact.setup.video), which is now
  * the only unused image asset and is free for beat 02 if it ever wants a right column.
  *
- * Copy in lib/content.ts `contact`. The command is click-to-copy.
+ * Copy in lib/content.ts `contact`. The install rules are in docs/INSTALL-PAGE.md.
  */
 export default function RequestPage() {
   return (
@@ -79,32 +82,7 @@ export default function RequestPage() {
             <Reveal delay={60} className="col-span-4 sm:col-span-8 lg:col-span-6">
               <h1 className="display-1 text-balance">{contact.title}</h1>
               <div className="mt-14 lg:mt-16">
-                {/* Two how-to lines, deliberately QUIET (owner: "very subtle instructions").
-                    Sans, not mono: everything else small on this page is mono, and mono here
-                    would read as terminal output rather than someone telling you what to do.
-                    An <ol> because they are ordered, but the markers stay off — visible "1./2."
-                    would rebuild the numbered-step grid this page has already rejected once.
-                    They sit above the command because line two points down at it. */}
-                <Reveal delay={100}>
-                  <ol className="mb-7 space-y-1.5 text-[13px] leading-relaxed text-white/40">
-                    {contact.setup.steps.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ol>
-                </Reveal>
-                <CommandLine command={contact.setup.terminal.command} copy={contact.setup.copy} />
-                {/* The security note. It sits directly under the command, not with the steps
-                    above it, because it is about the line you just read rather than about what
-                    to do next — and because anyone who scrolls straight to the code should meet
-                    it without having to look back up. Sans and dim like the steps, a size below
-                    them: it is a caveat, not an instruction, and it must not compete with the
-                    command. Kept off the mono scale on purpose — mono here would read as more
-                    terminal output. */}
-                <Reveal delay={120}>
-                  <p className="mt-6 max-w-[52ch] text-[12px] leading-relaxed text-white/35">
-                    {contact.setup.disclaimer}
-                  </p>
-                </Reveal>
+                <CommandLine commands={contact.setup.commands} />
                 {/* The fine print as a SPEC BLOCK, not a line: the Steam system-requirements
                     shape (label column, value column) at 11px. Rows are hairline-separated so
                     the eye reads down the labels the way it does on a storefront or a datasheet.
@@ -112,29 +90,29 @@ export default function RequestPage() {
                     to leave the values a real measure inside six columns. */}
                 <Reveal delay={140}>
                   <div className="mt-12">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/40">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/55">
                       {contact.setup.requirements.k}
                     </p>
                     <dl className="mt-3 border-t border-white/10 font-mono text-[11px] sm:text-[12px] [font-variant-ligatures:none]">
                       {contact.setup.requirements.rows.map((r) => (
                         <div key={r.k} className="flex gap-4 border-b border-white/10 py-2">
-                          <dt className="w-[88px] shrink-0 text-white/40">{r.k}</dt>
+                          <dt className="w-[88px] shrink-0 text-white/55">{r.k}</dt>
                           <dd className="text-white/70">{r.v}</dd>
                         </div>
                       ))}
                     </dl>
-                    <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.16em] text-white/40">
+                    <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.16em] text-white/55">
                       {contact.setup.recommended.k}
                     </p>
                     <dl className="mt-3 border-t border-white/10 font-mono text-[11px] sm:text-[12px] [font-variant-ligatures:none]">
                       {contact.setup.recommended.rows.map((r) => (
                         <div key={r.k} className="flex gap-4 border-b border-white/10 py-2">
-                          <dt className="w-[88px] shrink-0 text-white/40">{r.k}</dt>
+                          <dt className="w-[88px] shrink-0 text-white/55">{r.k}</dt>
                           <dd className="text-white/70">{r.v}</dd>
                         </div>
                       ))}
                     </dl>
-                    <p className="mt-4 font-mono text-[11px] leading-relaxed text-white/40 sm:text-[12px]">
+                    <p className="mt-4 font-mono text-[11px] leading-relaxed text-white/55 sm:text-[12px]">
                       {contact.setup.download}
                     </p>
                   </div>

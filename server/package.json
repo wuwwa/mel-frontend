@@ -1,0 +1,9 @@
+{
+  "name": "mel-form-api",
+  "private": true,
+  "type": "module",
+  "description": "Tiny form-intake API for the Mel site. Runs beside nginx in the fly image; the static site cannot reach MongoDB itself.",
+  "dependencies": {
+    "mongodb": "^6.12.0"
+  }
+}

@@ -1,36 +1,16 @@
 @import "tailwindcss";
 
-/* ---- Fonts: hotlinked from giga.ai (the same files next/font emits) ----
-   emilioDisplay is THE Giga signature: a light, high-contrast display serif used
-   for every big headline at weight 300, tracking ~-0.03em. giga.ai rotated the
-   hashes (the old .otf URLs 404'd → we briefly fell back to Source Serif 4);
-   these are the CURRENT live woff2 URLs (verified 2026-06-19), so the authentic
-   Giga headline face is back. If headlines ever render in a plain book serif
-   again, re-grab these hashes from giga.ai's loaded @font-face rules. */
-@font-face { font-family: emilioDisplay; font-weight: 200; font-style: normal; font-display: swap; src: url("/fonts/02a339f9d58fc1ac-s.p.woff2") format("woff2"); }
-@font-face { font-family: emilioDisplay; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/156062260b8ead07-s.p.woff2") format("woff2"); }
-@font-face { font-family: emilioDisplay; font-weight: 300; font-style: italic; font-display: swap; src: url("/fonts/9424dc52e5239ffd-s.p.woff2") format("woff2"); }
-@font-face { font-family: emilioDisplay; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/e2b9cbdc8ac29494-s.p.woff2") format("woff2"); }
-@font-face { font-family: gigaSansText; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/850c89bbb67bd9d9-s.p.woff2") format("woff2"); }
-@font-face { font-family: gigaSansText; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/7fd69480b82f84c7-s.p.woff2") format("woff2"); }
-@font-face { font-family: gigaSansText; font-weight: 600; font-style: normal; font-display: swap; src: url("/fonts/6eee910a99ad2f1a-s.p.woff2") format("woff2"); }
-@font-face { font-family: gigaSansDisplay; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/49d2bf57e074bd26-s.p.woff2") format("woff2"); }
-@font-face { font-family: gigaSansDisplay; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/42cecd37c3b437ce-s.p.woff2") format("woff2"); }
-@font-face { font-family: geistMono; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/190ce5722df8cd22-s.p.woff2") format("woff2"); }
-@font-face { font-family: interText; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/cc1ecd69429e986f-s.p.woff2") format("woff2"); }
-@font-face { font-family: interText; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/21c4407a40071020-s.p.woff2") format("woff2"); }
-@font-face { font-family: interText; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/f88d8ae340a2d7dd-s.p.woff2") format("woff2"); }
-@font-face { font-family: sourceSerif4; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/83e7eea712366c5f-s.p.woff2") format("woff2"); }
-@font-face { font-family: sourceSerif4; font-weight: 400; font-style: italic; font-display: swap; src: url("/fonts/59e68e217e191110-s.p.woff2") format("woff2"); }
-@font-face { font-family: sourceSerif4; font-weight: 700; font-style: normal; font-display: swap; src: url("/fonts/7fb32f8592a9a0d9-s.p.woff2") format("woff2"); }
+/* ---- Fonts ----
+   Inter (sans + grotesk display), Geist Mono (labels) and Newsreader (display
+   serif), all SIL OFL 1.1, self-hosted through next/font in app/fonts.ts. That
+   file sets the --ff-* variables on <html>; the tokens below map onto them. */
 
 @theme {
-  --font-sans: gigaSansText, interText, Inter, ui-sans-serif, system-ui, sans-serif;
-  --font-display: gigaSansDisplay, interText, Inter, ui-sans-serif, system-ui, sans-serif;
-  --font-serif: emilioDisplay, sourceSerif4, "Source Serif 4", Georgia, serif;
-  --font-mono: geistMono, "Geist Mono", ui-monospace, monospace;
-  --font-article: sourceSerif4, Georgia, serif;
-  --font-grotesk: gigaSansDisplay, "Helvetica Neue", Helvetica, interText, Arial, sans-serif;
+  --font-sans: var(--ff-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--ff-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--ff-serif), Georgia, serif;
+  --font-mono: var(--ff-mono), ui-monospace, monospace;
+  --font-grotesk: var(--ff-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --color-night: oklch(0.163 0.003 30);      /* page dark bg  */
   --color-night-2: oklch(0.21 0.004 30);     /* elevated dark */
   --color-ember: #e8a23c;                    /* eyebrow dot   */
@@ -68,8 +48,8 @@ body {
   align-items: center;
   gap: 10px;
 }
-/* Giga: section headings track -0.02em / lh ~1.3; the hero sets its own tighter
-   -0.03em / lh 1.2 inline. Match both. */
+/* Serif headings track -0.02em / lh ~1.3; the hero sets its own tighter
+   -0.03em / lh 1.2 inline. */
 .h-serif { font-family: var(--font-serif); font-weight: 300; letter-spacing: -0.02em; line-height: 1.3; text-rendering: optimizeLegibility; }
 .pill { border-radius: 9999px; font-size: 14px; font-weight: 500; padding: 9px 20px; display: inline-flex; align-items: center; gap: 8px; transition: opacity .2s, background .2s, transform .2s; cursor: pointer; }
 .pill-light { background: #fff; color: var(--color-night); }
@@ -196,95 +176,38 @@ body {
   .orb-fallback { animation: orb-rest 4.5s ease-in-out infinite; }
 }
 
-/* ---- mood player: idle presence — "her held breath" ----
-   The on-load caption ("…"), her silent presence before you reach her. NOT a
-   sequential typing-dot loader: the three dots breathe as ONE living unit. Grouped
-   opacity + a scale swell make them brighten and fill together (never one-after-
-   another), going faintly candle-warm at the top of each breath; the whole ellipsis
-   drifts weightlessly like the orb at rest. Breath (5s) and drift (11s) run on
-   unequal clocks so the rhythm never reads mechanical. Register matches orb-rest. */
-.idle-whisper {
-  display: inline-block; color: #fffaf4;
-  will-change: transform;
-  animation: whisper-drift 11s ease-in-out infinite;
+.hero { --orb: min(300px, 74vw, max(38svh, 200px)); --edge: 16px; }
+.hero__veil { background: rgb(0 0 0 / 0.42); transition: background-color 1600ms cubic-bezier(0.4, 0, 0.2, 1); }
+.hero:has(.orb[data-speaking]) .hero__veil { background: rgb(0 0 0 / 0.56); transition: background-color 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+.hero__sky {
+  position: relative; z-index: 20; order: -1; flex: 1 0 auto; display: grid; place-items: center;
+  padding: 68px var(--edge) 12px; pointer-events: none;
 }
-.idle-whisper__breath {
-  display: inline-flex; align-items: flex-end; gap: 0.12em;
-  will-change: transform, opacity;              /* grouped opacity: the three fade as one */
-  animation: whisper-breath 5s ease-in-out infinite;
+.hero__copy { order: 0; padding-bottom: 56px; pointer-events: none; }
+.hero__copy h1, .hero__copy p { pointer-events: auto; }
+.orb { position: relative; width: var(--orb); height: var(--orb); animation: orb-rise 1400ms cubic-bezier(0.16, 1, 0.3, 1) 250ms backwards; }
+.orb button { pointer-events: auto; }
+.orb__halo {
+  position: absolute; left: 50%; top: 50%; width: calc(var(--orb) * 2.5); height: calc(var(--orb) * 2.5);
+  transform: translate(-50%, -50%); border-radius: 50%; opacity: var(--halo-strength, 0.55);
+  background: radial-gradient(closest-side, rgb(var(--halo-colour, 232 162 60) / 0.34), rgb(var(--halo-colour, 232 162 60) / 0.16) 38%, rgb(var(--halo-colour, 232 162 60) / 0.05) 68%, transparent);
 }
-.idle-whisper__dot { line-height: 1; }
-@keyframes whisper-breath {
-  0%, 100% { opacity: 0.42; transform: scale(0.985); text-shadow: 0 0 0 rgba(255, 140, 60, 0); }
-  50%      { opacity: 0.9;  transform: scale(1.03);  text-shadow: 0 0 13px rgba(255, 140, 60, 0.30); }
+@keyframes orb-rise { from { opacity: 0; transform: scale(0.94); } }
+@media (min-width: 640px) { .hero { --edge: 32px; } }
+@media (min-width: 1024px) { .hero { --edge: 64px; } }
+@media (min-width: 810px) and (min-height: 560px) {
+  .hero { --orb: clamp(264px, min(60svh - 104px, max(31vw, 100svh - 760px)), 420px); }
+  .hero__sky { position: absolute; inset: 0; display: block; max-width: 1600px; margin-inline: auto; padding: 0; }
+  .hero__sky .orb { position: absolute; right: var(--edge); top: max(72px, calc(37svh - var(--orb) / 2)); }
+  .hero__copy { flex: 1; padding-block: 160px 80px; }
 }
-@keyframes whisper-drift {
-  0%   { transform: translate(0, 0); }
-  34%  { transform: translate(2.5px, -1.5px); }
-  67%  { transform: translate(-2px, 1px); }
-  100% { transform: translate(0, 0); }
-}
-/* Reduced motion: keep her present but MOTIONLESS — a slow opacity breath only, no
-   scale/drift (vestibular-safe), matching the player's "living idle even under
-   reduced-motion" rule. */
-@media (prefers-reduced-motion: reduce) {
-  .idle-whisper { animation: none; }
-  .idle-whisper__breath { animation: whisper-glow 7s ease-in-out infinite; }
-}
-@keyframes whisper-glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.85; } }
-
-/* ===== Range demo (section 02): the quote's flowing gradient fill ===== */
-/* The Stripe gradient-text idiom: a purple gradient lives INSIDE the serif quote (clipped to
-   the glyphs), flowing very slowly across it. It RECOLOURS to the take that's playing —
-   RangeDemo sets --aurora-a/b/c from the take's accent; no selection = the purple defaults.
-   The stops are registered with @property as <color>, so a take switch TRANSITIONS the fill
-   (the gradient re-renders each frame as the vars tween) rather than snapping. */
-@property --aurora-a { syntax: "<color>"; inherits: true; initial-value: #8b5cf6; }
-@property --aurora-b { syntax: "<color>"; inherits: true; initial-value: #c86cf0; }
-@property --aurora-c { syntax: "<color>"; inherits: true; initial-value: #6d5cf0; }
-.range-quote {
-  --aurora-a: #8b5cf6;   /* violet */
-  --aurora-b: #c86cf0;   /* magenta-violet */
-  --aurora-c: #6d5cf0;   /* indigo-violet */
-  background-image: linear-gradient(105deg, var(--aurora-c), var(--aurora-a), var(--aurora-b), var(--aurora-a), var(--aurora-c));
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-          background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  transition: --aurora-a 1200ms ease, --aurora-b 1200ms ease, --aurora-c 1200ms ease;
-  animation: range-quote-flow 22s ease-in-out infinite;   /* slooooow */
-}
-@keyframes range-quote-flow {
-  0%, 100% { background-position: 0% 50%; }
-  50%      { background-position: 100% 50%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .range-quote { animation: none; background-position: 50% 50%; }
-}
-/* Range chips — the four takes, one colour system with the quote. Neutral at rest; on hover
-   they PREVIEW their mood's colour; the one that's playing WEARS it (accent text + a faint
-   accent fill) so the pressed chip and the recoloured quote visibly match. --chip is each
-   take's accent, set inline by RangeDemo. */
-.range-chip {
-  color: rgba(255, 255, 255, 0.5);
-  transition: color 220ms ease, background-color 220ms ease;
-}
-.range-chip:hover { color: color-mix(in oklab, var(--chip), white 22%); }
-.range-chip[aria-pressed="true"] {
-  color: var(--chip);
-  background-color: color-mix(in oklab, var(--chip), transparent 88%);
-}
-/* Progressive-enhancement floor: if the browser can't clip a gradient to the glyphs, the
-   transparent fill would render the quote invisible — fall back to a solid, legible violet. */
-@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
-  .range-quote { background: none; color: #b7a4f2; -webkit-text-fill-color: currentColor; }
-}
+@media (min-width: 1800px) and (min-height: 1000px) { .hero { --orb: 480px; } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } .hero__veil { transition: none !important; } }
 
 /* ===== /request: the install line types itself =============================================
    The command is the page's one action — it stands where the request form used to — so it
    ARRIVES the way it is used. Two movements, in order: the two hairlines DRAW left to right,
-   then the command types out a glyph at a time between them and rests under a blinking caret.
+   then the commands type out a glyph at a time between them and the caret goes.
    No animation library for this: every trigger below hangs off `.reveal.visible`, the class
    the site's own Reveal primitive already sets on scroll-in, so this inherits its
    IntersectionObserver, its stuck-invisible safety nets, and its reduced-motion path for free.
@@ -305,23 +228,17 @@ body {
   overflow: hidden;           /* the clip that reveals the glyphs as width grows */
   white-space: nowrap;
   vertical-align: bottom;
-  border-right: 0.075em solid rgba(255, 255, 255, 0.55);   /* the caret */
+  border-right: 0.075em solid transparent;
   padding-right: 0.05em;
 }
-/* Caret stays WHITE, never ember: the fine print's localhost address is the beat's one
-   accent, and a blinking caret would outshout the payoff. */
 .reveal.visible .cmd-line {
   animation:
-    cmd-type calc(var(--cmd-ch) * 27ms) steps(var(--cmd-ch), end) 340ms both,
-    cmd-caret 1.05s step-end calc(var(--cmd-ch) * 27ms + 340ms) infinite;
+    cmd-type calc(var(--cmd-ch) * 27ms) steps(var(--cmd-ch), end) 340ms both;
 }
 @keyframes cmd-type {
-  from { width: 0; }
-  to   { width: calc(var(--cmd-ch) * 1ch); }
-}
-@keyframes cmd-caret {
-  0%, 100% { border-right-color: rgba(255, 255, 255, 0.55); }
-  50%      { border-right-color: transparent; }
+  0%   { width: 0; border-right-color: rgba(255, 255, 255, 0.55); }
+  99%  { border-right-color: rgba(255, 255, 255, 0.55); }
+  100% { width: calc(var(--cmd-ch) * 1ch); border-right-color: transparent; }
 }
 /* The frame arrives first — left to right, the way a rule is ruled. The 340ms type delay
    above is timed to start as the top rule lands. */
@@ -329,8 +246,7 @@ body {
 .reveal.visible .cmd-rule { animation: cmd-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .reveal.visible .cmd-rule--b { animation-delay: 90ms; }
 @keyframes cmd-draw { from { transform: scaleX(0); } }
-/* Reduced motion: no drawing, no typing, no blink — the rules are simply there and the caret
-   rests solid. Reveal adds .visible immediately on that path, so these overrides are what
+/* Reduced motion: no drawing, no typing, no caret — the rules and the commands are simply there. Reveal adds .visible immediately on that path, so these overrides are what
    actually hold it still. */
 @media (prefers-reduced-motion: reduce) {
   .reveal.visible .cmd-line,
@@ -370,9 +286,11 @@ body {
 .menu-enter { transform-origin: top; animation: menu-enter .2s cubic-bezier(0,0,.2,1); }
 
 /* Stat figures match live: Inter text face, normal weight, tight leading. */
-.num-display { font-family: interText, Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 400; line-height: 1; letter-spacing: -0.03em; }
+.num-display { font-family: var(--font-sans); font-weight: 400; line-height: 1; letter-spacing: -0.03em; }
 
 html { scroll-behavior: smooth; }
+
+button:not(:disabled), [role="button"] { cursor: pointer; }
 
 /* ===== Homepage hero: procedural dusk ocean (HeroOcean.tsx) ===== */
 /* "The surface from below." The bed is a static painting of the same scene: the
@@ -409,3 +327,105 @@ html { scroll-behavior: smooth; }
 }
 @media (max-width: 809px) { .hero-ocean__whale { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-ocean__whale { animation: none; } }
+
+/* ===== /studio/console: the room behind the glass (app/studio/console/page.tsx) ===== */
+/* The console's shell declares backdrop-filter: blur(30px) saturate(1.7), a translucent
+   fill and a 70px shadow. On /studio act 02 those frost a photograph of a warm interior.
+   On this page they used to sit over solid `bg-night`, where blurring a constant returns
+   the constant and there is no chroma to saturate — so the whole material collapsed to a
+   1px hairline and the card read as the stock glassmorphism rectangle.
+
+   This is that photograph, painted. PAINTED, not photographed, on purpose: this page is
+   the ONLY page the Docker image ships, and it must render with no network, no GPU, and no
+   file the BYO curation step could fail to copy. Same reasoning as .hero-ocean__bed, which
+   is the design on every skipped device.
+
+   Read bottom layer up, it is a room at dusk:
+     1. the room     — wall into floor, warm at the top, sinking to night at the base
+     2. the window   — a warm key from off-frame upper left, where the caption lives
+     3. its bounce   — the same light returning off the floor, wide and weak
+     4. the dusk     — a cold fill from the opposite corner, under the console
+   The console sits over 3 and 4, so the glass now has a gradient to blur ACROSS it —
+   warm at its top edge, cold at its base. That cross-card variation is the entire point;
+   a halo centred behind the card would just be the SaaS glow this page was already accused
+   of being. Nothing here animates: no rAF loop competing with CSM for frames in the image. */
+.studio-ground { isolation: isolate; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* NO COLOUR CAST (rewritten 2026-07-26, owner: "the gradient is just really off, I'm looking
+   for a different direction"). The first attempt painted a warm room — an ember key light
+   upper-left over a #241b15 wall. Two things were wrong with it. A large field of low-alpha
+   orange over near-black does not read as lamplight, it reads as a stain: the eye has no
+   object to attribute the colour to, so it reads the tint as dirt on the screen. And it put
+   the brightest, most saturated area in the empty half of the page, so the loudest thing on
+   screen was a gradient with nothing in it.
+   The direction now is a dark room, not a lit one. The ground is a cool near-black with no
+   hue to speak of, graduated top to bottom the way a wall falls off; the only light is a
+   wide, weak, colourless wash from high right — where the instrument actually is — so it
+   reads as illumination rather than as pigment. The console's own panel is warm (--bg
+   #14110f, ember accents), so a neutral-cool ground now sets it off instead of drowning it
+   in the same colour. The glass still gets real luminance variation to frost: 12/255 across
+   the card, which is what the backdrop-filter needs. */
+.studio-ground__bed {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(90% 70% at 78% 2%, rgba(232,238,248,0.075) 0%, rgba(232,238,248,0.022) 45%, transparent 78%),
+    linear-gradient(180deg, #121316 0%, #101113 38%, #0d0e10 70%, #0b0b0d 100%);
+}
+/* Vignette — sinks the corners so the field reads as a room falling away rather than a flat
+   fill, and holds the white Footer seam at the bottom of the site build dark. */
+.studio-ground__bed::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(120% 100% at 62% 30%, transparent 40%, rgba(6,6,8,0.62) 100%);
+}
+/* THE STRUCTURAL ELEMENT. A gradient alone is not a design, which is most of why the last
+   one read as filler: there was nothing in the field to look at, only a wash. This is the
+   site's own sign-off mark — the giant serif "Mel" that closes /studio, /request and the
+   homepage — used here as GROUND rather than as a close: set enormous, barely above the
+   backdrop, and bled off the left and bottom edges so it reads as architecture behind the
+   instrument instead of a logo placed on a page. It also gives the left column something to
+   sit against, which the empty half badly needed.
+   Asset-free, so it ships in the Docker image; static, so no rAF competes with CSM.
+   Sunk deep and set very low in contrast on purpose: enough of the letterforms clears the
+   bottom edge to read as structure, not enough to read as a watermark stamped on the page.
+   The first pass sat at 0.028 with only a third of the mark cropped, and at that size it
+   became the loudest thing in the lower half — a logo, competing with the headline it was
+   supposed to sit behind. */
+.studio-ground__mark {
+  position: absolute; left: -0.08em; bottom: -0.52em;
+  font-size: clamp(16rem, 42vw, 46rem); line-height: 0.78; font-weight: 500;
+  letter-spacing: -0.03em; color: rgba(255, 250, 244, 0.019);
+  user-select: none; white-space: nowrap;
+}
+@media (max-width: 809px) { .studio-ground__mark { font-size: 58vw; bottom: -0.42em; } }
+/* Grain. The one thing that separates a painted room from a CSS gradient: an even ramp
+   between two browser-computed stops is a machine tell, and film grain is what the eye
+   reads as "photographed". Inline SVG turbulence — no request, no file, ~200 bytes, and
+   it tiles at 180px so the pattern never resolves into a visible weave. */
+.studio-ground__grain {
+  position: absolute; inset: 0; opacity: 0.5; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+@media (prefers-contrast: more) { .studio-ground__grain { display: none; } }
+
+/* ===== Homepage close: procedural foil band (AmbientFoil.tsx) ===== */
+/* Positioning comes from the caller's className, not from here, so the band can
+   be dropped into any frame. The bed is a static painting of the same poured
+   foil: the SSR first paint, the whole design on phones / reduced-motion /
+   save-data / no-WebGL2, and the permanent fallback if the GL context dies. It
+   is painted at full strength like the shader is, because the CtaSection veil
+   above takes most of the colour back out either way. */
+.foil-band { overflow: hidden; pointer-events: none; }
+.foil-band__bed {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 220% at 8% 55%,  rgba(250,10,72,0.96) 0%, rgba(250,10,72,0) 55%),
+    radial-gradient(100% 200% at 34% 25%, rgba(255,133,15,0.80) 0%, rgba(255,133,15,0) 52%),
+    radial-gradient(130% 240% at 58% 78%, rgba(5,235,235,0.92) 0%, rgba(5,235,235,0) 58%),
+    radial-gradient(110% 210% at 84% 32%, rgba(255,36,235,0.88) 0%, rgba(255,36,235,0) 55%),
+    linear-gradient(96deg, #ffb8d9 0%, #b8f2ff 38%, #ffd79b 66%, #ded0ff 100%);
+}
+.foil-band__canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  opacity: 0; transition: opacity 1.2s ease;
+}
+.foil-band.is-ready .foil-band__canvas { opacity: 1; }

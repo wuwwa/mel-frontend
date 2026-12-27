@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
-import { Reveal, Container, Grid, SectionMarker, WordmarkSignoff } from "@/components/primitives";
+import { AmbientVideo, Reveal, Container, Grid, SectionMarker, WordmarkSignoff } from "@/components/primitives";
 import { StudioConsole } from "@/components/studio/StudioConsole";
 import "@/components/studio/studio-console.css";
-import { studio, img } from "@/lib/content";
+import { studio, home, img, asset, srcSet } from "@/lib/content";
 
 export const metadata: Metadata = pageMeta({
   title: "Studio",
-  description: "The same voice, in your hands. Coming soon.",
+  // "The same voice, in your hands." until the Chel flip (2026-07-31) — a link
+  // preview may not count voices the homepage disproves.
+  description: "The voices from the homepage, in your hands. Coming soon.",
   path: "/studio",
 });
 
@@ -41,7 +44,9 @@ export default function StudioPage() {
           Coupling: home wallpaper swaps overwrite hero-home.webp in place and restyle this too. */}
       <section data-nav-theme="dark" className="relative flex min-h-screen items-end overflow-hidden bg-night">
         <img
-          src={img("/hero-home.webp", 2560)}
+          src={img(home.hero.bg, 2560)}
+          srcSet={srcSet(img(home.hero.bg), home.hero.bgWidths, home.hero.bgFullWidth)}
+          sizes="100vw"
           alt=""
           aria-hidden
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_38%]"
@@ -111,14 +116,56 @@ export default function StudioPage() {
                   </div>
                 </div>
               </div>
+              {/* The door to the console's own page — the page the Docker image ships.
+                  REBUILT 2026-07-26 (owner: "this /console link is subpar compared to the
+                  rest of the site"). It was a floating right-aligned <p> at 11px/white-50,
+                  which is the one piece of apparatus on this page that invented its own
+                  treatment instead of using the site's. SectionMarker's docstring already
+                  names the pattern — "a hairline rule with a mono label beneath it … a
+                  section's one quiet link" — so this is that construction, mirrored: the
+                  marker rules the TOP of the act, this rules the BOTTOM of it, in the same
+                  face, size and tracking. Head above, folio below, the way the rest of the
+                  site sets a page.
+                  The whole row is the target, not the four words: a 24px-tall link at the
+                  end of a 700px card is a target you have to aim at. The arrow travels on
+                  hover, so the affordance is motion rather than a second colour.
+                  RAISED 2026-07-26 (owner: "should be more prominent … a bit less subtle").
+                  The construction is untouched — it is the rule-and-mono-label the section
+                  marker uses, and that shape was the point of the rebuild — but the values
+                  were pitched at a footnote: white/45 at 12px under a 700px card reads as a
+                  caption of the thing above it, not as the way out of it. The label now sits
+                  at full white and 13px with a brighter rule, which is the same contrast the
+                  nav gives its own links, and hover moves to the RULE so there is still
+                  somewhere for the state to go once the text is already white. */}
+              <Link
+                href={s.instrument.consoleCta.href}
+                className="group mt-5 flex items-baseline justify-between gap-6 border-t border-white/35 pt-5 font-mono text-[13px] uppercase tracking-[0.12em] text-white transition-colors hover:border-white/70 focus-visible:border-white/70"
+              >
+                <span>{s.instrument.consoleCta.label}</span>
+                <span aria-hidden className="transition-transform duration-300 ease-out group-hover:translate-x-1">→</span>
+              </Link>
             </Reveal>
           </Grid>
         </Container>
+
+        {/* THE PIPELINE LIVED HERE for one day (2026-07-26) and moved to the engine page the
+            same day, at the owner's call. It was the same roadmap twice: this list was a
+            strict subset of `howItWorks.roadmap` — four of its five phases, same
+            descriptions, same statuses, reordered — so the site published one truth about
+            what exists on two pages a nav click apart. content.ts already carried a
+            "KEEP IN STEP WITH howItWorks.roadmap" warning and a note about the two pages
+            disagreeing over Longform's status, which is what a duplicate always costs.
+            The engine page is where a roadmap belongs, and one page owns it now. */}
       </section>
 
-      {/* 03 — The close. The blue-hour photograph (816px wide) is CONTAINED in a framed portrait
-          beside the text — never stretched full-bleed — so it stays sharp. The text leads (a big
-          headline + line); the portrait is a supporting frame. */}
+      {/* 03 — The close. The portrait is CONTAINED in a frame beside the text — never stretched
+          full-bleed — so it stays sharp. The text leads (a big headline); the portrait is a
+          supporting frame.
+          The frame holds an ambient LOOP since 2026-07-26 (owner: a dandelion seed turning in
+          backlit air, replacing the blue-hour still). AmbientVideo, not a bare <video>: it only
+          fetches and decodes while on screen, and a reduced-motion or save-data visitor gets the
+          poster and no bytes. 5:7, the frame this kit gives a ~9:16 source (the clip is 464x832)
+          — the same rule CtaSection follows on the homepage. */}
       <section data-nav-theme="dark" className="relative overflow-hidden bg-night py-24">
         <Container>
           <Grid>
@@ -130,14 +177,37 @@ export default function StudioPage() {
           <Grid className="mt-12 items-center gap-y-10">
             <Reveal className="col-span-4 sm:col-span-8 lg:col-span-7">
               <h2 className="display-1 text-balance text-white">{s.cta.title}</h2>
+              {/* The way out of the page. It is the SAME CONSTRUCTION as act 02's console door
+                  — a hairline rule with a mono label beneath it, the whole row a target, the
+                  arrow travelling on hover — because this page settled that question on
+                  2026-07-26 over two owner rounds, and a close that invents a second treatment
+                  for "go here" throws the answer away. A pill button lived here for ten minutes
+                  (owner: "doesn't feel right ... it has to make sense given the context of the
+                  site"): `.pill` is Giga-replica furniture that appears exactly once elsewhere
+                  on this whole site, on a media control, and 14px of white lozenge under a 7rem
+                  headline reads as a widget dropped on a poster.
+                  What separates it from act 02's is SCALE and PLACE, not vocabulary: it runs the
+                  full width of the headline column rather than a card's, sits on the headline's
+                  own baseline rhythm, and its label is a verb. The apparatus repeats; the type
+                  above it is what makes this the louder of the two. Not shown in the bundled
+                  build — that reader is already running the thing it asks for. */}
+              {!BUNDLED && (
+                <Link
+                  href={s.cta.action.href}
+                  className="group mt-12 flex items-baseline justify-between gap-6 border-t border-white/35 pt-6 font-mono text-[14px] uppercase tracking-[0.12em] text-white transition-colors hover:border-white/70 focus-visible:border-white/70"
+                >
+                  <span>{s.cta.action.label}</span>
+                  <span aria-hidden className="transition-transform duration-300 ease-out group-hover:translate-x-1">→</span>
+                </Link>
+              )}
             </Reveal>
             <Reveal delay={80} className="col-span-4 sm:col-span-6 sm:col-start-2 lg:col-span-4 lg:col-start-9">
               <div className="relative overflow-hidden rounded-2xl ring-1 ring-white/10 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.75)]">
-                <img
-                  src={img("/assets/cta-blue-hour.jpg")}
-                  alt=""
-                  aria-hidden
-                  className="block aspect-[4/5] w-full object-cover object-[58%_30%]"
+                <AmbientVideo
+                  src={asset(s.cta.video.src)}
+                  poster={asset(s.cta.video.poster)}
+                  rate={s.cta.video.rate}
+                  className="block aspect-[5/7] w-full object-cover"
                 />
                 <div
                   aria-hidden

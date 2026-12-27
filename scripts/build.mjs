@@ -107,7 +107,9 @@ function mirrorToOut() {
 // by URL. So we delete those artifacts from the mirrored ./out after every build.
 // Keep this list in sync with any route whose page.tsx sets robots:{index:false}.
 // Override (keep them in out/, e.g. to QA the study against a real server) with KEEP_DEV_ROUTES=1.
-const NON_PUBLIC_ROUTES = []; // empty right now (/voices-lab was deleted 2026-07-03)
+const NON_PUBLIC_ROUTES = []; // empty right now (/voices-lab deleted 2026-07-03; /business
+// lived here for a few hours on 2026-07-30 before the register toggle replaced the route —
+// see components/home/VoiceSection.tsx)
 function stripNonPublic() {
   if (process.env.NO_OUT || process.env.KEEP_DEV_ROUTES) return;
   for (const route of NON_PUBLIC_ROUTES) {

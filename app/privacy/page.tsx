@@ -26,7 +26,7 @@ export default function PrivacyPage() {
             </Reveal>
             <Reveal delay={60} className="col-span-4 mt-10 sm:col-span-8 lg:col-span-8">
               <h1 className="display-3">Privacy policy</h1>
-              <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.12em] text-white/45">Last updated {privacy.updated}</p>
+              <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.12em] text-white/55">Last updated {privacy.updated}</p>
               <p className="mt-6 measure text-fog">{privacy.intro}</p>
             </Reveal>
           </Grid>
@@ -35,12 +35,12 @@ export default function PrivacyPage() {
             <dl className="col-span-4 border-t border-white/10 sm:col-span-8 lg:col-span-9">
               {privacy.items.map((it) => (
                 <div key={it.term} className="grid gap-x-8 gap-y-1 border-b border-white/10 py-5 sm:grid-cols-[11rem_1fr]">
-                  <dt className="font-mono text-[12px] uppercase tracking-[0.12em] text-white/45">{it.term}</dt>
+                  <dt className="font-mono text-[12px] uppercase tracking-[0.12em] text-white/55">{it.term}</dt>
                   <dd className="measure text-[15px] leading-relaxed text-fog">{it.def}</dd>
                 </div>
               ))}
               <div className="grid gap-x-8 gap-y-1 border-b border-white/10 py-5 sm:grid-cols-[11rem_1fr]">
-                <dt className="font-mono text-[12px] uppercase tracking-[0.12em] text-white/45">Contact</dt>
+                <dt className="font-mono text-[12px] uppercase tracking-[0.12em] text-white/55">Contact</dt>
                 <dd>
                   <a href={site.contactMailto} className="text-[15px] text-white underline underline-offset-4 transition hover:text-fog">
                     {site.contactEmail}

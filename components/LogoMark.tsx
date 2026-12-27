@@ -18,7 +18,7 @@
  *   center of the machine.
  * Replaced the eight-ray signet (read as a generic AI starburst).
  *
- * Single "logo slot" for rebranding (SKILL.md §11): replace the geometry, keep
+ * Single "logo slot" for rebranding (SKILL.md §7): replace the geometry, keep
  * the `className` pass-through, `aria-hidden`, currentColor, square viewBox.
  * `currentColor` is deliberate — the nav's dark/light scroll flip recolors the
  * ring; the pupil stays ember (the eyebrow-dot orange, legible on both themes).
